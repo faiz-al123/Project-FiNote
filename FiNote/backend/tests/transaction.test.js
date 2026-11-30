@@ -118,3 +118,51 @@ test('tanpa token -> 401', async () => {
   const res = await post({ kategori_id: 1, jumlah: 1000 }, false);
   assert.strictEqual(res.status, 401);
 });
+
+// ---------- D-01: tanggal pencatatan tidak boleh di masa depan ----------
+
+// Tanggal lokal (zona waktu server) bergeser sekian hari dari hari ini, format YYYY-MM-DD
+function geser(hari) {
+  const d = new Date();
+  d.setDate(d.getDate() + hari);
+  const bulan = String(d.getMonth() + 1).padStart(2, '0');
+  const tgl = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${bulan}-${tgl}`;
+}
+
+test('D-01: tanggal besok atau masa depan ditolak (400) dan tidak tersimpan', async () => {
+  const sebelum = await (await fetch(`${base}/transaksi`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  for (const tanggal of [geser(1), geser(7), geser(400), '2099-12-31']) {
+    const res = await post({ kategori_id: 1, jumlah: 5000, tanggal });
+    const json = await res.json();
+    assert.strictEqual(res.status, 400, tanggal);
+    assert.strictEqual(json.message, 'Tanggal tidak boleh melebihi hari ini.', tanggal);
+  }
+  const sesudah = await (await fetch(`${base}/transaksi`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  assert.strictEqual(sesudah.data.pagination.total_items, sebelum.data.pagination.total_items);
+});
+
+test('D-01: hari ini dan tanggal yang sudah lewat tetap bisa dicatat', async () => {
+  for (const tanggal of [geser(0), geser(-1), geser(-30), '2020-01-01']) {
+    const res = await post({ kategori_id: 1, jumlah: 5000, tanggal });
+    const json = await res.json();
+    assert.strictEqual(res.status, 201, tanggal);
+    assert.strictEqual(json.data.transaction.tanggal, tanggal);
+  }
+});
+
+test('D-01: tanggal dengan spasi di ujung tetap diperiksa', async () => {
+  const res = await post({ kategori_id: 1, jumlah: 5000, tanggal: ` ${geser(1)} ` });
+  assert.strictEqual(res.status, 400);
+});
+
+test('D-01: format tanggal salah tetap memakai pesan format, bukan pesan masa depan', async () => {
+  const res = await post({ kategori_id: 1, jumlah: 5000, tanggal: 'besok' });
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual((await res.json()).message, 'Format tanggal harus YYYY-MM-DD dan tanggalnya harus valid.');
+});
+
+test('D-01: tanpa tanggal tetap otomatis hari ini (tidak terkena aturan masa depan)', async () => {
+  const res = await post({ kategori_id: 1, jumlah: 5000 });
+  assert.strictEqual(res.status, 201);
+});
