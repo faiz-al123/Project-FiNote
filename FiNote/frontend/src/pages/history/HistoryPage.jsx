@@ -1,17 +1,54 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import CalendarIcon from '../../assets/riwayat-assets/calender.png'
+// Aset halaman Riwayat (src/assets1/historyassets)
+import BreadcrumbImg from '../../assets1/historyassets/breadcrumb.png'
+import TitleRowImg from '../../assets1/historyassets/title_row .png'
+import IlustrasiKalender from '../../assets1/historyassets/ilustrasi_kalender.png'
+import CardHeaderImg from '../../assets1/historyassets/card_header.png'
+import TileJumlah from '../../assets1/historyassets/jumlah_transaksi.png'
+import TileRataRata from '../../assets1/historyassets/pengeluaran_hari_ini.png'
+import IconReset from '../../assets1/historyassets/icon.png'
+import IconFilter from '../../assets1/historyassets/vector.png'
+
+import PillMakanan from '../../assets1/historyassets/makanan.png'
+import PillTransportasi from '../../assets1/historyassets/transportasi.png'
+import PillBelanja from '../../assets1/historyassets/belanja.png'
+import PillTagihan from '../../assets1/historyassets/tagihan.png'
+import PillHiburan from '../../assets1/historyassets/hiburan.png'
+import PillLainnya from '../../assets1/historyassets/lainnya.png'
 
 import {
   getAllTransactionHistory,
   getTransactionCategories,
 } from '../../api/transaction.api'
+import { formatRupiah, formatTanggal } from '../../utils/format'
 
 import AppLayout from '../../components/layout/AppLayout'
 import HistoryTableSkeleton from './HistoryTableSkeleton'
+import {
+  CategorySelect,
+  DateRangePicker,
+  IconCalendar,
+  IconChevronLeft,
+  IconChevronRight,
+} from './HistoryFilterControls'
 import './HistoryPage.css'
 
 const ROWS_PER_PAGE = 10
+
+// Pil kategori (ikon + nama sudah ada di gambar), dicari lewat nama kategori.
+const PILLS = {
+  makanan: PillMakanan,
+  transportasi: PillTransportasi,
+  belanja: PillBelanja,
+  tagihan: PillTagihan,
+  hiburan: PillHiburan,
+  lainnya: PillLainnya,
+}
+
+function pillFor(name) {
+  return PILLS[String(name || '').trim().toLowerCase()] || null
+}
 
 function getCategoriesFromResponse(result) {
   const candidates = [
@@ -27,11 +64,7 @@ function getCategoriesFromResponse(result) {
 }
 
 function getCategoryId(category) {
-  return (
-    category.kategori_id ??
-    category.category_id ??
-    category.id
-  )
+  return category.kategori_id ?? category.category_id ?? category.id
 }
 
 function getCategoryName(category) {
@@ -42,23 +75,6 @@ function getCategoryName(category) {
     category.namaKategori ??
     ''
   )
-}
-
-// Desain menampilkan nominal tanpa "Rp" (contoh: 50.000)
-function formatNominal(value) {
-  return new Intl.NumberFormat('id-ID', {
-    maximumFractionDigits: 0,
-  }).format(Number(value) || 0)
-}
-
-function formatDate(dateString) {
-  if (!dateString) return '-'
-
-  const parts = String(dateString).slice(0, 10).split('-')
-
-  if (parts.length !== 3) return dateString
-
-  return `${parts[2]}/${parts[1]}/${parts[0]}`
 }
 
 function parseNominal(value) {
@@ -77,35 +93,6 @@ function formatNominalInput(value) {
   if (number === null) return ''
 
   return new Intl.NumberFormat('id-ID').format(number)
-}
-
-// Kolom tanggal: teks selalu tampil dd/mm/yyyy (tidak mengikuti bahasa browser).
-// Input tanggal asli dibuat transparan di atasnya agar kalender tetap bisa dibuka.
-function DateControl({ value, onChange, label }) {
-  function openPicker(event) {
-    try {
-      event.currentTarget.showPicker?.()
-    } catch {
-      // browser lama: kalender dibuka lewat klik bawaan
-    }
-  }
-
-  return (
-    <div className={`history-date-control ${value ? '' : 'is-empty'}`}>
-      <span className={`history-date-text ${value ? '' : 'is-placeholder'}`}>
-        {value ? formatDate(value) : 'dd/mm/yyyy'}
-      </span>
-      <img className="custom-date-icon" src={CalendarIcon} alt="" />
-      <input
-        type="date"
-        className="history-native-date"
-        value={value}
-        onChange={onChange}
-        onClick={openPicker}
-        aria-label={label}
-      />
-    </div>
-  )
 }
 
 // Nomor halaman: halaman pertama, terakhir, dan sekitar halaman aktif
@@ -130,39 +117,6 @@ function getPageNumbers(current, total) {
   return result
 }
 
-function SearchIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="10.8" cy="10.8" r="7" />
-      <path d="m16 16 5 5" />
-    </svg>
-  )
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  )
-}
-
 function HistoryPage({ user, onLogout, onNavigate }) {
   const [categories, setCategories] = useState([])
   const [transactions, setTransactions] = useState([])
@@ -181,7 +135,6 @@ function HistoryPage({ user, onLogout, onNavigate }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [filterError, setFilterError] = useState('')
-
 
   // Memuat kategori dan seluruh riwayat transaksi.
   useEffect(() => {
@@ -225,7 +178,7 @@ function HistoryPage({ user, onLogout, onNavigate }) {
 
         setError(
           err.message ||
-          'Riwayat transaksi gagal dimuat. Silakan coba kembali.',
+            'Riwayat transaksi gagal dimuat. Silakan coba kembali.',
         )
       } finally {
         if (!cancelled) {
@@ -248,11 +201,7 @@ function HistoryPage({ user, onLogout, onNavigate }) {
     const minimum = parseNominal(minimumAmount)
     const maximum = parseNominal(maximumAmount)
 
-    if (
-      minimum !== null &&
-      maximum !== null &&
-      minimum > maximum
-    ) {
+    if (minimum !== null && maximum !== null && minimum > maximum) {
       setFilterError(
         'Nominal minimum tidak boleh lebih besar dari nominal maksimum.',
       )
@@ -260,9 +209,7 @@ function HistoryPage({ user, onLogout, onNavigate }) {
     }
 
     if (startDate && endDate && startDate > endDate) {
-      setFilterError(
-        'Tanggal awal tidak boleh lebih besar dari tanggal akhir.',
-      )
+      setFilterError('Tanggal awal tidak boleh lebih besar dari tanggal akhir.')
       return
     }
 
@@ -291,18 +238,14 @@ function HistoryPage({ user, onLogout, onNavigate }) {
     setCurrentPage(1)
   }
 
-  // Hitung data yang sudah difilter
+  // Data yang sudah difilter
   const filteredTransactions = useMemo(() => {
     if (!appliedFilters) return transactions
 
     return transactions.filter((item) => {
       const date = String(item.tanggal || '').slice(0, 10)
       const amount = Number(item.jumlah) || 0
-      const categoryId = String(
-        item.kategori_id ??
-        item.category_id ??
-        '',
-      )
+      const categoryId = String(item.kategori_id ?? item.category_id ?? '')
 
       if (appliedFilters.startDate && date < appliedFilters.startDate) return false
       if (appliedFilters.endDate && date > appliedFilters.endDate) return false
@@ -314,25 +257,47 @@ function HistoryPage({ user, onLogout, onNavigate }) {
     })
   }, [transactions, appliedFilters])
 
+  // Ringkasan dihitung dari seluruh data hasil filter (bukan hanya halaman ini)
+  const totalPengeluaran = useMemo(
+    () =>
+      filteredTransactions.reduce(
+        (sum, item) => sum + (Number(item.jumlah) || 0),
+        0,
+      ),
+    [filteredTransactions],
+  )
+
+  const jumlahTransaksi = filteredTransactions.length
+
+  const rataRata =
+    jumlahTransaksi > 0 ? Math.round(totalPengeluaran / jumlahTransaksi) : 0
+
   // Pagination dihitung dari data yang sudah difilter
   const totalPages = Math.max(
     1,
     Math.ceil(filteredTransactions.length / ROWS_PER_PAGE),
   )
 
-  const visibleTransactions = useMemo(() => {
-    const startIndex = (currentPage - 1) * ROWS_PER_PAGE
-    return filteredTransactions.slice(
-      startIndex,
-      startIndex + ROWS_PER_PAGE,
-    )
-  }, [filteredTransactions, currentPage])
+  const firstIndex = (currentPage - 1) * ROWS_PER_PAGE
+
+  const visibleTransactions = useMemo(
+    () => filteredTransactions.slice(firstIndex, firstIndex + ROWS_PER_PAGE),
+    [filteredTransactions, firstIndex],
+  )
 
   function changePage(page) {
     if (page < 1 || page > totalPages) return
     setCurrentPage(page)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  // Nilai kartu ringkasan: skeleton saat memuat, "-" jika gagal
+  function statValue(text) {
+    if (loading) return <span className="skeleton history-stat-skeleton" />
+    return error ? '-' : text
+  }
+
+  const showFooter = !loading && filteredTransactions.length > 0
 
   return (
     <AppLayout
@@ -344,124 +309,118 @@ function HistoryPage({ user, onLogout, onNavigate }) {
     >
       <div className="app-workspace history-workspace">
         <main className="history-main">
-
-          {/* HEADER */}
+          {/* HEADER: breadcrumb, judul, ilustrasi (gambar dari desain) */}
           <header className="history-header">
-            <span className="history-header-icon">
-              <img src={CalendarIcon} alt="" />
-            </span>
-            <div>
-              <h1>Riwayat transaksi</h1>
-              <p>lihat semua catatan pengeluaranmu disini</p>
+            <div className="history-breadcrumb">
+              <img src={BreadcrumbImg} alt="" />
+              {/* Area klik di atas ikon rumah + teks "Dashboard" */}
+              <button
+                type="button"
+                className="history-breadcrumb-link"
+                aria-label="Kembali ke Dashboard"
+                onClick={() => onNavigate?.('dashboard')}
+              />
             </div>
+
+            <h1 className="history-sr-only">Riwayat Transaksi</h1>
+            <p className="history-sr-only">
+              Lihat semua catatan pengeluaranmu di sini
+            </p>
+            <img className="history-title-img" src={TitleRowImg} alt="" />
+
+            <img className="history-illustration" src={IlustrasiKalender} alt="" />
           </header>
 
           {/* FILTER */}
           <form className="history-filter-panel" onSubmit={handleFilter}>
+            <div className="history-filter-group history-filter-group-date">
+              <span className="history-filter-label">Rentang Tanggal</span>
+              <DateRangePicker
+                start={startDate}
+                end={endDate}
+                onChange={(from, to) => {
+                  setStartDate(from)
+                  setEndDate(to)
+                  setFilterError('')
+                }}
+              />
+            </div>
 
-            {/* RENTANG TANGGAL */}
-            <div className="history-range-fields">
-              <label className="history-range-label">Rentang tanggal</label>
+            <span className="history-filter-divider" aria-hidden="true" />
 
-              <div className="history-date-range-controls">
-                <DateControl
-                  value={startDate}
-                  label="Tanggal awal"
-                  onChange={(event) => {
-                    setStartDate(event.target.value)
-                    setFilterError('')
-                  }}
-                />
+            <div className="history-filter-group history-filter-group-category">
+              <span className="history-filter-label">Pilih Kategori</span>
+              <CategorySelect
+                categories={categories}
+                value={categoryFilter}
+                pillFor={pillFor}
+                onChange={(id) => {
+                  setCategoryFilter(id)
+                  setFilterError('')
+                }}
+              />
+            </div>
 
-                <span className="history-date-arrow">→</span>
+            <span className="history-filter-divider" aria-hidden="true" />
 
-                <DateControl
-                  value={endDate}
-                  label="Tanggal akhir"
-                  onChange={(event) => {
-                    setEndDate(event.target.value)
-                    setFilterError('')
-                  }}
-                />
+            <div className="history-filter-group history-filter-group-nominal">
+              <span className="history-filter-label">Rentang Nominal</span>
+
+              <div className="history-nominal">
+                <label className="history-nominal-field">
+                  <span className="history-nominal-prefix">Rp</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0"
+                    aria-label="Nominal minimum"
+                    value={minimumAmount}
+                    onChange={(event) => {
+                      setMinimumAmount(formatNominalInput(event.target.value))
+                      setFilterError('')
+                    }}
+                  />
+                </label>
+
+                <span className="history-nominal-sep">–</span>
+
+                <label className="history-nominal-field">
+                  <span className="history-nominal-prefix">Rp</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="100.000"
+                    aria-label="Nominal maksimum"
+                    value={maximumAmount}
+                    onChange={(event) => {
+                      setMaximumAmount(formatNominalInput(event.target.value))
+                      setFilterError('')
+                    }}
+                  />
+                </label>
               </div>
             </div>
 
-            {/* FILTER KATEGORI */}
-            <div className="history-filter-field">
-              <label className="history-field-label">
-                pilih kategori
-              </label>
+            <div className="history-filter-actions">
+              <button
+                type="submit"
+                className="history-button history-button-primary"
+                disabled={loading}
+              >
+                <img src={IconFilter} alt="" />
+                Filter
+              </button>
 
-              <div className="history-category-field">
-                <select
-                  value={categoryFilter}
-                  onChange={(event) => {
-                    setCategoryFilter(event.target.value)
-                    setFilterError('')
-                  }}
-                  aria-label="Pilih kategori"
-                >
-                  <option value="">pilih kategori</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDownIcon />
-              </div>
-            </div>
-
-            {/* RENTANG NOMINAL */}
-            <div className="history-range-fields">
-              <label className="history-range-label">
-                rentang nominal <span>*</span>
-              </label>
-
-              <div className="history-range-inputs">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="0"
-                  aria-label="Nominal minimum"
-                  value={minimumAmount}
-                  onChange={(event) => {
-                    setMinimumAmount(formatNominalInput(event.target.value))
-                    setFilterError('')
-                  }}
-                />
-                <span className="history-range-separator">-</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="100.000"
-                  aria-label="Nominal maksimum"
-                  value={maximumAmount}
-                  onChange={(event) => {
-                    setMaximumAmount(formatNominalInput(event.target.value))
-                    setFilterError('')
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* TOMBOL FILTER */}
-            <button type="submit" className="history-filter-button" disabled={loading}>
-              <SearchIcon />
-              <span>Filter</span>
-            </button>
-
-            {/* TOMBOL RESET */}
-            {(startDate || endDate || categoryFilter || minimumAmount || maximumAmount) && (
               <button
                 type="button"
-                className="history-reset-button"
+                className="history-button history-button-outline"
                 onClick={handleResetFilter}
                 disabled={loading}
               >
+                <img src={IconReset} alt="" />
                 Reset
               </button>
-            )}
+            </div>
           </form>
 
           {/* PESAN ERROR */}
@@ -477,16 +436,49 @@ function HistoryPage({ user, onLogout, onNavigate }) {
             </div>
           )}
 
+          {/* RINGKASAN: total, jumlah, rata-rata (dari data hasil filter) */}
+          <section className="history-stats" aria-label="Ringkasan riwayat">
+            <article className="history-stat">
+              <span className="history-stat-tile history-stat-tile-calendar">
+                <IconCalendar size={30} />
+              </span>
+              <div>
+                <h2>Total Pengeluaran</h2>
+                <p>{statValue(formatRupiah(totalPengeluaran))}</p>
+              </div>
+            </article>
+
+            <article className="history-stat">
+              <img src={TileJumlah} alt="" />
+              <div>
+                <h2>Jumlah Transaksi</h2>
+                <p>{statValue(`${jumlahTransaksi} Transaksi`)}</p>
+              </div>
+            </article>
+
+            <article className="history-stat">
+              <img src={TileRataRata} alt="" />
+              <div>
+                <h2>Rata-rata Pengeluaran</h2>
+                <p>{statValue(formatRupiah(rataRata))}</p>
+              </div>
+            </article>
+          </section>
+
           {/* TABEL RIWAYAT */}
-          <section className="history-table-section">
+          <section className="history-card">
+            <h2 className="history-card-title">
+              <img src={CardHeaderImg} alt="Daftar Transaksi" />
+            </h2>
+
             <div className="history-table-scroll">
               <table className="history-table">
                 <thead>
                   <tr>
-                    <th>Tanggal</th>
-                    <th>Deskripsi</th>
-                    <th>kategori</th>
-                    <th>nominal</th>
+                    <th className="col-date">Tanggal</th>
+                    <th className="col-desc">Deskripsi</th>
+                    <th className="col-category">Kategori</th>
+                    <th className="col-amount">Nominal</th>
                   </tr>
                 </thead>
 
@@ -494,23 +486,40 @@ function HistoryPage({ user, onLogout, onNavigate }) {
                   {loading ? (
                     <HistoryTableSkeleton />
                   ) : visibleTransactions.length > 0 ? (
-                    visibleTransactions.map((item, index) => (
-                      <tr key={item.transaksi_id || index}>
-                        <td>{formatDate(item.tanggal)}</td>
-                        <td>{item.catatan || '-'}</td>
-                        <td>{item.nama_kategori || '-'}</td>
-                        <td className="history-amount">
-                          {formatNominal(item.jumlah)}
-                        </td>
-                      </tr>
-                    ))
+                    visibleTransactions.map((item, index) => {
+                      const pill = pillFor(item.nama_kategori)
+
+                      return (
+                        <tr key={item.transaksi_id || index}>
+                          <td>{formatTanggal(item.tanggal)}</td>
+                          <td>{item.catatan || '-'}</td>
+                          <td>
+                            {pill ? (
+                              <img
+                                className="history-pill"
+                                src={pill}
+                                alt={item.nama_kategori}
+                              />
+                            ) : (
+                              item.nama_kategori || '-'
+                            )}
+                          </td>
+                          <td className="history-amount">
+                            {formatRupiah(item.jumlah)}
+                          </td>
+                        </tr>
+                      )
+                    })
                   ) : (
-                    <tr>
-                      <td colSpan="4" className="history-empty-state-cell">
-                        <div className="history-empty-badge">
-                          {appliedFilters 
-                            ? '"Data Tidak Ditemukan"' 
-                            : 'Belum ada Catatan Riwayat Pengeluaran, silahkan klik "Transaksi" .'}
+                    <tr className="history-empty-row">
+                      <td colSpan="4">
+                        <div className="history-empty">
+                          <img src={TileJumlah} alt="" />
+                          <p>
+                            {appliedFilters
+                              ? '"Data Tidak Ditemukan"'
+                              : 'Belum ada Catatan Riwayat Pengeluaran, silahkan klik "Transaksi" .'}
+                          </p>
                         </div>
                       </td>
                     </tr>
@@ -518,49 +527,62 @@ function HistoryPage({ user, onLogout, onNavigate }) {
                 </tbody>
               </table>
             </div>
-          </section>
 
-          {/* PAGINATION (DIPINDAHKAN KE LUAR TABEL SECTION AGAR DI BAWAH KOTAK PUTIH) */}
-          {!loading && filteredTransactions.length > 0 && (
-            <nav className="history-pagination" aria-label="Pagination riwayat transaksi">
-              <button
-                type="button"
-                className="history-page-arrow"
-                onClick={() => changePage(currentPage - 1)}
-                disabled={currentPage === 1}
-                aria-label="Halaman sebelumnya"
-              >
-                ←
-              </button>
+            {showFooter && (
+              <div className="history-footer">
+                <p className="history-count">
+                  Menampilkan {firstIndex + 1}–
+                  {firstIndex + visibleTransactions.length} dari{' '}
+                  {filteredTransactions.length} data
+                </p>
 
-              {getPageNumbers(currentPage, totalPages).map((page) => (
-                typeof page === 'string' ? (
-                  <span key={page} className="history-page-ellipsis">…</span>
-                ) : (
+                <nav
+                  className="history-pagination"
+                  aria-label="Pagination riwayat transaksi"
+                >
                   <button
-                    key={page}
                     type="button"
-                    className={`history-page-button ${currentPage === page ? 'active' : ''}`}
-                    onClick={() => changePage(page)}
-                    aria-current={currentPage === page ? 'page' : undefined}
+                    className="history-page-button"
+                    onClick={() => changePage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    aria-label="Halaman sebelumnya"
                   >
-                    {page}
+                    <IconChevronLeft size={20} />
                   </button>
-                )
-              ))}
 
-              <button
-                type="button"
-                className="history-page-arrow"
-                onClick={() => changePage(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                aria-label="Halaman berikutnya"
-              >
-                →
-              </button>
-            </nav>
-          )}
+                  {getPageNumbers(currentPage, totalPages).map((page) =>
+                    typeof page === 'string' ? (
+                      <span key={page} className="history-page-ellipsis">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={page}
+                        type="button"
+                        className={`history-page-button ${
+                          currentPage === page ? 'active' : ''
+                        }`}
+                        onClick={() => changePage(page)}
+                        aria-current={currentPage === page ? 'page' : undefined}
+                      >
+                        {page}
+                      </button>
+                    ),
+                  )}
 
+                  <button
+                    type="button"
+                    className="history-page-button"
+                    onClick={() => changePage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    aria-label="Halaman berikutnya"
+                  >
+                    <IconChevronRight size={20} />
+                  </button>
+                </nav>
+              </div>
+            )}
+          </section>
         </main>
       </div>
     </AppLayout>
