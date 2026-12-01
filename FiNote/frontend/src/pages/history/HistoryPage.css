@@ -783,10 +783,24 @@ li:last-child > .history-category-option {
   }
 }
 
+/* Tinggi judul sama dengan halaman Dashboard dan Transaksi */
+@media (max-width: 1024px) {
+  .history-title-img {
+    width: auto;
+    height: 72px;
+    object-fit: contain;
+    object-position: left center;
+  }
+}
+
 @media (max-width: 768px) {
   .history-main {
     gap: 18px;
     padding: 16px 14px;
+  }
+
+  .history-title-img {
+    height: min(52px, calc((100vw - 28px) * 84 / 522));
   }
 
   .history-filter-panel {

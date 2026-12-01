@@ -18,6 +18,8 @@ import TileLainnya from '../../assets1/transaksiassets/icon_lainnya.png'
 
 import WalletIcon from '../../assets1/transaksiassets/wallet_icon.png'
 import CalendarIllustration from '../../assets1/transaksiassets/ilustrasi_kalender.png'
+import BreadcrumbImg from '../../assets1/transaksiassets/breadcrumb.png'
+import TitleRowImg from '../../assets1/transaksiassets/title_row.png'
 
 import {
   createTransaction,
@@ -140,15 +142,6 @@ const iconProps = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': true,
-}
-
-function HomeIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M4 11 12 4l8 7" />
-      <path d="M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9" />
-    </svg>
-  )
 }
 
 function PlusSquareIcon() {
@@ -550,43 +543,22 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
 
         {/* ---------- HEADER ---------- */}
         <header className="transaction-header">
-          <nav className="transaction-breadcrumb" aria-label="Breadcrumb">
-            <button
-              type="button"
-              className="transaction-home-button"
-              onClick={() => onNavigate?.('dashboard')}
-              aria-label="Ke Dashboard"
-            >
-              <HomeIcon />
-            </button>
-
+          <div className="transaction-breadcrumb">
+            <img src={BreadcrumbImg} alt="" />
+            {/* Area klik di atas ikon rumah + teks "Dashboard" */}
             <button
               type="button"
               className="transaction-breadcrumb-link"
+              aria-label="Kembali ke Dashboard"
               onClick={() => onNavigate?.('dashboard')}
-            >
-              Dashboard
-            </button>
-
-            <span className="transaction-breadcrumb-separator">
-              <ChevronRightIcon />
-            </span>
-
-            <span className="transaction-breadcrumb-current" aria-current="page">
-              Catat Transaksi
-            </span>
-          </nav>
-
-          <div className="transaction-title-row">
-            <span className="transaction-title-icon">
-              <PlusSquareIcon />
-            </span>
-
-            <div>
-              <h1>Catat Transaksi</h1>
-              <p>Lengkapi data pengeluaranmu dengan benar</p>
-            </div>
+            />
           </div>
+
+          <h1 className="transaction-sr-only">Catat Transaksi</h1>
+          <p className="transaction-sr-only">
+            Lengkapi data pengeluaranmu dengan benar
+          </p>
+          <img className="transaction-title-img" src={TitleRowImg} alt="" />
 
           <img
             className="transaction-illustration"

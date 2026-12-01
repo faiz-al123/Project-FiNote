@@ -8,19 +8,21 @@
 .dashboard-main {
   flex: 1;
   min-width: 0;
-  padding: 0 32px 32px;
+  padding: 0 24px 24px;
   font-family: 'Inter', Arial, Helvetica, sans-serif;
 }
 
-/* Header: breadcrumb + sapaan */
+/* Header: breadcrumb + sapaan + ilustrasi.
+   Ukurannya sama dengan header halaman Transaksi dan Riwayat. */
 
 .dashboard-header {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 18px;
   width: 100%;
-  padding: 32px 32px 0;
+  padding: 32px 24px 24px;
 }
 
 .dashboard-breadcrumb-img,
@@ -36,6 +38,16 @@
 
 .dashboard-greeting-img {
   width: 522px;
+}
+
+.dashboard-illustration {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  display: block;
+  width: 196.8px;
+  height: auto;
+  pointer-events: none;
 }
 
 .dashboard-error-message {
@@ -54,7 +66,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  margin: 24px 0 24px;
+  margin: 0 0 24px;
 }
 
 .dashboard-summary-card {
@@ -477,13 +489,19 @@
   }
 }
 
-@media (max-width: 1024px) {
-  .dashboard-main {
-    padding: 0 20px 24px;
+/* Ilustrasi disembunyikan agar tidak menimpa judul */
+@media (max-width: 1100px) {
+  .dashboard-illustration {
+    display: none;
   }
+}
 
-  .dashboard-header {
-    padding: 24px 20px 0;
+@media (max-width: 1024px) {
+  .dashboard-greeting-img {
+    width: auto;
+    height: 72px;
+    object-fit: contain;
+    object-position: left center;
   }
 
   .dashboard-summary {
@@ -500,11 +518,15 @@
 
 @media (max-width: 768px) {
   .dashboard-main {
-    padding: 0 14px 20px;
+    padding: 0 14px 16px;
   }
 
   .dashboard-header {
-    padding: 16px 14px 0;
+    padding: 24px 14px 18px;
+  }
+
+  .dashboard-greeting-img {
+    height: min(52px, calc((100vw - 28px) * 84 / 522));
   }
 
   .dashboard-card {

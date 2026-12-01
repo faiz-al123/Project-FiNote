@@ -53,114 +53,65 @@
 
 .transaction-header {
   position: relative;
-  padding: 24px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 32px 24px 24px;
 }
 
 .transaction-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 42px;
-  font-size: 15px;
+  position: relative;
+  width: 286px;
+  max-width: 100%;
+  height: 42px;
 }
 
-.transaction-home-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
+.transaction-breadcrumb img,
+.transaction-title-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.transaction-title-img {
+  width: 483px;
+}
+
+/* Area klik di atas ikon rumah + teks "Dashboard" */
+.transaction-breadcrumb-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 132px;
   height: 42px;
   padding: 0;
-  border: 1px solid var(--tx-line);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--tx-navy);
-  cursor: pointer;
-}
-
-.transaction-home-button svg {
-  width: 22px;
-  height: 22px;
-}
-
-.transaction-breadcrumb-link {
-  padding: 0;
   border: 0;
+  border-radius: 12px;
   background: transparent;
-  color: #6b7690;
-  font: inherit;
   cursor: pointer;
 }
 
-.transaction-breadcrumb-link:hover {
-  color: var(--tx-blue);
-}
-
-.transaction-breadcrumb-separator {
-  display: flex;
-  color: var(--tx-muted);
-}
-
-.transaction-breadcrumb-separator svg {
-  width: 16px;
-  height: 16px;
-}
-
-.transaction-breadcrumb-current {
-  color: var(--tx-navy);
-  font-weight: 600;
-}
-
-.transaction-home-button:focus-visible,
 .transaction-breadcrumb-link:focus-visible {
   outline: 2px solid var(--tx-blue);
   outline-offset: 2px;
 }
 
-.transaction-title-row {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-top: 12px;
-}
-
-.transaction-title-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 80px;
-  width: 80px;
-  height: 80px;
-  border-radius: 24px;
-  background: var(--tx-blue-soft);
-  color: var(--tx-blue);
-}
-
-.transaction-title-icon svg {
-  width: 36px;
-  height: 36px;
-  stroke-width: 1.5;
-}
-
-.transaction-title-row h1 {
+.transaction-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  color: var(--tx-navy);
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.transaction-title-row p {
-  margin: 6px 0 0;
-  color: var(--tx-muted);
-  font-size: 18px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .transaction-illustration {
   position: absolute;
-  top: 26px;
-  right: 24px;
-  width: 190px;
+  top: 24px;
+  right: 32px;
+  width: 196.8px;
   height: auto;
   pointer-events: none;
 }
@@ -787,39 +738,33 @@
   }
 }
 
-@media (max-width: 1000px) {
+/* Ilustrasi disembunyikan agar tidak menimpa judul */
+@media (max-width: 1100px) {
   .transaction-illustration {
     display: none;
   }
 }
 
+@media (max-width: 1024px) {
+  .transaction-title-img {
+    width: auto;
+    height: 72px;
+    object-fit: contain;
+    object-position: left center;
+  }
+}
+
 @media (max-width: 768px) {
   .transaction-header {
-    padding: 18px 16px 16px;
+    padding: 24px 14px 18px;
+  }
+
+  .transaction-title-img {
+    height: min(52px, calc((100vw - 28px) * 84 / 522));
   }
 
   .transaction-content {
-    padding: 0 16px 24px;
-  }
-
-  .transaction-title-icon {
-    flex-basis: 60px;
-    width: 60px;
-    height: 60px;
-    border-radius: 18px;
-  }
-
-  .transaction-title-icon svg {
-    width: 28px;
-    height: 28px;
-  }
-
-  .transaction-title-row h1 {
-    font-size: 30px;
-  }
-
-  .transaction-title-row p {
-    font-size: 16px;
+    padding: 0 14px 24px;
   }
 }
 
