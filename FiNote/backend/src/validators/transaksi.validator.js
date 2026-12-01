@@ -1,7 +1,7 @@
 // Validasi body untuk pencatatan pengeluaran (BE-04).
 // Mengembalikan string pesan error, atau null kalau valid.
 
-const { tanggalValid } = require('../utils/dateHelper');
+const { tanggalValid, tanggalHariIni } = require('../utils/dateHelper');
 
 function validateCreateTransaksi(body) {
   const { kategori_id, jumlah, tanggal, catatan } = body;
@@ -35,6 +35,13 @@ function validateCreateTransaksi(body) {
   if (tanggal !== undefined && tanggal !== null && String(tanggal).trim() !== '') {
     if (typeof tanggal !== 'string' || !tanggalValid(tanggal.trim())) {
       return 'Format tanggal harus YYYY-MM-DD dan tanggalnya harus valid.';
+    }
+
+    // D-01: pengeluaran hanya boleh dicatat untuk hari ini atau tanggal yang sudah lewat.
+    // Format YYYY-MM-DD bisa dibandingkan langsung sebagai teks.
+    // Pengeluaran yang akan datang dicatat lewat halaman Pengingat.
+    if (tanggal.trim() > tanggalHariIni()) {
+      return 'Tanggal tidak boleh melebihi hari ini.';
     }
   }
 
