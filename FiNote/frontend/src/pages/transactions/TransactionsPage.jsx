@@ -1,40 +1,79 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
+// Ikon kategori 24 px (tombol kategori dan chip pratinjau)
+import IconMakanan from '../../assets1/transaksiassets/makanan.png'
+import IconTransportasi from '../../assets1/transaksiassets/transportasi.png'
+import IconBelanja from '../../assets1/transaksiassets/belanja.png'
+import IconTagihan from '../../assets1/transaksiassets/tagihan.png'
+import IconHiburan from '../../assets1/transaksiassets/hiburan.png'
+import IconLainnya from '../../assets1/transaksiassets/lainnya.png'
 
-import ForkKnifeIcon from '../../assets/transaksi-assets/ForkKnife.png'
-import TransportIcon from '../../assets/transaksi-assets/mdi_transportation.png'
-import ShoppingCartIcon from '../../assets/transaksi-assets/ShoppingCartSimple.png'
-import BillIcon from '../../assets/transaksi-assets/majesticons_paper-fold-text-line.png'
-import GameControllerIcon from '../../assets/transaksi-assets/GameController.png'
-import CalendarDotsIcon from '../../assets/transaksi-assets/CalendarDots.png'
+// Ikon kategori dalam kotak 48 px (daftar Transaksi Terakhir)
+import TileMakanan from '../../assets1/transaksiassets/icon_makanan.png'
+import TileTransportasi from '../../assets1/transaksiassets/icon_transportasi.png'
+import TileBelanja from '../../assets1/transaksiassets/icon_belanja.png'
+import TileTagihan from '../../assets1/transaksiassets/icon_tagihan.png'
+import TileHiburan from '../../assets1/transaksiassets/icon_hiburan.png'
+import TileLainnya from '../../assets1/transaksiassets/icon_lainnya.png'
+
+import WalletIcon from '../../assets1/transaksiassets/wallet_icon.png'
+import CalendarIllustration from '../../assets1/transaksiassets/ilustrasi_kalender.png'
 
 import {
   createTransaction,
   getTransactionCategories,
 } from '../../api/transaction.api'
 
+import {
+  getDashboardSummary,
+  getDashboardTerbaru,
+} from '../../api/dashboard.api'
+
+import { formatRupiah, formatTanggal } from '../../utils/format'
+
 import AppLayout from '../../components/layout/AppLayout'
 import TransactionCategorySkeleton from './TransactionCategorySkeleton'
+import '../dashboard/DashboardSkeleton.css'
 import './TransactionsPage.css'
 
-// Urutan kategori mengikuti desain UI/UX
-const CATEGORY_DEFAULTS = [
-  { id: 'belanja', label: 'Belanja', icon: 'shopping' },
-  { id: 'hiburan', label: 'Hiburan', icon: 'game' },
-  { id: 'lainnya', label: 'Lainnya', icon: 'category' },
-  { id: 'makanan', label: 'Makanan', icon: 'food' },
-  { id: 'tagihan', label: 'Tagihan', icon: 'bill' },
-  { id: 'transportasi', label: 'Transportasi', icon: 'transport' },
-]
+/* =========================================
+   KONSTANTA
+========================================= */
 
+// Urutan kategori mengikuti desain UI/UX
 const CATEGORY_ORDER = [
   'Makanan',
   'Transportasi',
-  'Lainnya',
+  'Belanja',
   'Tagihan',
   'Hiburan',
-  'Belanja',
+  'Lainnya',
 ]
+
+// Nama kategori (huruf kecil) -> ikon
+const CATEGORY_ASSETS = {
+  makanan: { icon: IconMakanan, tile: TileMakanan },
+  transportasi: { icon: IconTransportasi, tile: TileTransportasi },
+  belanja: { icon: IconBelanja, tile: TileBelanja },
+  tagihan: { icon: IconTagihan, tile: TileTagihan },
+  hiburan: { icon: IconHiburan, tile: TileHiburan },
+  lainnya: { icon: IconLainnya, tile: TileLainnya },
+}
+
+const MAX_NOMINAL_DIGITS = 12
+const MIN_LOADING_MS = 400 // skeleton tampil minimal, agar tidak berkedip
+const NOTICE_MS = 4000
+
+function assetOf(name) {
+  return (
+    CATEGORY_ASSETS[String(name || '').trim().toLowerCase()] ||
+    CATEGORY_ASSETS.lainnya
+  )
+}
+
+/* =========================================
+   FUNGSI BANTU
+========================================= */
 
 // Mengambil daftar kategori dari response API
 function getCategoriesFromResponse(result) {
@@ -50,16 +89,10 @@ function getCategoriesFromResponse(result) {
   return candidates.find(Array.isArray) || []
 }
 
-// Mengambil ID kategori
 function getCategoryId(category) {
-  return (
-    category.kategori_id ??
-    category.category_id ??
-    category.id
-  )
+  return category.kategori_id ?? category.category_id ?? category.id
 }
 
-// Mengambil nama kategori
 function getCategoryName(category) {
   return (
     category.nama_kategori ??
@@ -70,143 +103,229 @@ function getCategoryName(category) {
   )
 }
 
-// Mengubah format kategori API
 function formatCategory(category) {
-  const name = getCategoryName(category)
-
-  const fallback = CATEGORY_DEFAULTS.find(
-    (item) =>
-      item.label.toLowerCase() === String(name).toLowerCase(),
-  )
-
   return {
     id: getCategoryId(category),
-    label: name,
-    icon: fallback?.icon || 'category',
+    label: getCategoryName(category),
   }
 }
 
-// Mengatur gambar ikon kategori
-const CATEGORY_ICON_IMAGES = {
-  food: ForkKnifeIcon,
-  transport: TransportIcon,
-  shopping: ShoppingCartIcon,
-  bill: BillIcon,
-  game: GameControllerIcon,
+function orderOf(label) {
+  const index = CATEGORY_ORDER.findIndex(
+    (name) => name.toLowerCase() === String(label).toLowerCase(),
+  )
+
+  // Kategori yang tidak dikenal tetap ditampilkan, di urutan terakhir
+  return index === -1 ? CATEGORY_ORDER.length : index
 }
 
-// Komponen ikon kategori
-function CategoryIcon({ type }) {
-  const imageSource = CATEGORY_ICON_IMAGES[type]
+// "10000" -> "10.000"
+function formatThousands(digits) {
+  if (!digits) return ''
 
-  if (imageSource) {
-    return (
-      <img
-        src={imageSource}
-        alt=""
-        className="transaction-category-icon"
-        aria-hidden="true"
-      />
-    )
-  }
+  return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(
+    Number(digits),
+  )
+}
 
+/* =========================================
+   IKON (SVG)
+========================================= */
+
+const iconProps = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+}
+
+function HomeIcon() {
   return (
-    <svg
-      className="transaction-category-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M3 9h18M8 14h3" />
+    <svg {...iconProps}>
+      <path d="M4 11 12 4l8 7" />
+      <path d="M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9" />
     </svg>
   )
 }
 
-// Ikon simpan
-function SaveIcon() {
+function PlusSquareIcon() {
   return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 3h12l4 4v14H3V3z" />
-      <path d="M7 3v6h10V3M7 21v-8h10v8" />
+    <svg {...iconProps}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+      <path d="M12 8v8M8 12h8" />
     </svg>
   )
 }
 
-// Ikon reset
+function ChevronRightIcon() {
+  return (
+    <svg {...iconProps} strokeWidth={2}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+function CalendarIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
+  )
+}
+
+function DocumentIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M7 3h7l4 4v14H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+      <path d="M14 3v4h4M9 12h6M9 16h6" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg {...iconProps} strokeWidth={2.2}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
 function ResetIcon() {
   return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <svg {...iconProps}>
       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5M12 7v5l3 2" />
+      <path d="M3 3v5h5" />
     </svg>
   )
 }
 
-// Ikon informasi notifikasi
-function InfoIcon() {
+function ReceiptIcon() {
   return (
-    <svg
-      width="19"
-      height="19"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5M12 8h.01" />
+    <svg {...iconProps}>
+      <path d="M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21V3Z" />
+      <path d="M12 7v10M14.5 9.5c-.4-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.4 5 1.1 5 3.6 0 1.1-1.1 1.8-2.5 1.8-1.2 0-2.2-.5-2.6-1.3" />
     </svg>
   )
 }
+
+function ClockIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  )
+}
+
+function AlertIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <path
+        d="M12 7v6M12 16.5v.5"
+        stroke="#fff"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+    </svg>
+  )
+}
+
+/* =========================================
+   KOMPONEN KECIL
+========================================= */
+
+function FieldError({ id, message }) {
+  if (!message) return null
+
+  return (
+    <p className="transaction-field-error" id={id} role="alert">
+      <AlertIcon />
+      <span>{message}</span>
+    </p>
+  )
+}
+
+// Kolom tanggal: teks selalu dd/mm/yyyy, input tanggal asli transparan di atasnya
+function DateControl({ id, value, onChange }) {
+  function openPicker(event) {
+    try {
+      event.currentTarget.showPicker?.()
+    } catch {
+      // browser lama: kalender dibuka lewat klik bawaan
+    }
+  }
+
+  return (
+    <div className="transaction-date">
+      <span className="transaction-input-icon">
+        <CalendarIcon />
+      </span>
+
+      <span className={`transaction-date-text ${value ? '' : 'is-placeholder'}`}>
+        {value ? formatTanggal(value) : 'dd/mm/yyyy'}
+      </span>
+
+      <input
+        id={id}
+        type="date"
+        className="transaction-date-native"
+        value={value}
+        onChange={onChange}
+        onClick={openPicker}
+      />
+    </div>
+  )
+}
+
+/* =========================================
+   HALAMAN TRANSAKSI
+========================================= */
 
 function TransactionsPage({ user, onLogout, onNavigate }) {
-  const [nominal, setNominal] = useState('')
+  // Isi form
+  const [nominal, setNominal] = useState('') // hanya angka, tanpa titik
   const [kategori, setKategori] = useState('')
   const [tanggal, setTanggal] = useState('')
   const [catatan, setCatatan] = useState('')
 
-  const tanggalInputRef = useRef(null)
-
+  // Kategori dari backend
   const [categories, setCategories] = useState([])
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [categoryError, setCategoryError] = useState('')
 
+  // Panel kanan: pengeluaran hari ini dan transaksi terakhir
+  const [todayTotal, setTodayTotal] = useState(0)
+  const [recent, setRecent] = useState([])
+  const [loadingSide, setLoadingSide] = useState(true)
+  const [sideError, setSideError] = useState('')
+  const sideLoadedRef = useRef(false)
+
+  // Status simpan dan pesan
   const [saving, setSaving] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [notice, setNotice] = useState(null)
+  const noticeTimer = useRef(null)
 
+  /* ---------- Notifikasi ---------- */
 
-  // ========================================
-  // MENGAMBIL KATEGORI DARI BACKEND
-  // ========================================
+  function showNotice(type, message) {
+    window.clearTimeout(noticeTimer.current)
+    setNotice({ type, message })
+
+    noticeTimer.current = window.setTimeout(() => {
+      setNotice(null)
+    }, NOTICE_MS)
+  }
+
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
+
+  /* ---------- Ambil kategori ---------- */
 
   useEffect(() => {
     let cancelled = false
@@ -216,70 +335,39 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
       setCategoryError('')
 
       try {
-        // Skeleton tampil minimal 400 ms agar tidak berkedip
-        const minimumLoading = new Promise((r) => setTimeout(r, 400))
+        const minimumLoading = new Promise((resolve) => {
+          setTimeout(resolve, MIN_LOADING_MS)
+        })
 
         const [result] = await Promise.all([
           getTransactionCategories(),
           minimumLoading,
         ])
 
-        const rows = getCategoriesFromResponse(result)
-
-        const formatted = rows
+        const formatted = getCategoriesFromResponse(result)
           .map(formatCategory)
           .filter((item) => item.id != null && item.label)
-          .sort((a, b) => {
-            const indexA = CATEGORY_ORDER.findIndex(
-              (name) =>
-                name.toLowerCase() ===
-                String(a.label).toLowerCase(),
-            )
+          .sort((a, b) => orderOf(a.label) - orderOf(b.label))
 
-            const indexB = CATEGORY_ORDER.findIndex(
-              (name) =>
-                name.toLowerCase() ===
-                String(b.label).toLowerCase(),
-            )
+        if (cancelled) return
 
-            // Kategori yang tidak dikenal tetap ditampilkan
-            const orderA =
-              indexA === -1
-                ? CATEGORY_ORDER.length
-                : indexA
+        setCategories(formatted)
 
-            const orderB =
-              indexB === -1
-                ? CATEGORY_ORDER.length
-                : indexB
-
-            return orderA - orderB
-          })
-
-        if (!cancelled) {
-          setCategories(formatted)
-
-          if (formatted.length === 0) {
-            setCategoryError(
-              'Kategori belum tersedia. Periksa data kategori pada backend.',
-            )
-          }
+        if (formatted.length === 0) {
+          setCategoryError(
+            'Kategori belum tersedia. Periksa data kategori pada backend.',
+          )
         }
       } catch (error) {
-        if (!cancelled) {
-          setCategoryError(
-            error.message ||
-              'Gagal mengambil kategori dari server.',
-          )
+        if (cancelled) return
 
-          if (error.status === 401) {
-            onLogout?.()
-          }
-        }
+        setCategoryError(
+          error.message || 'Gagal mengambil kategori dari server.',
+        )
+
+        if (error.status === 401) onLogout?.()
       } finally {
-        if (!cancelled) {
-          setLoadingCategories(false)
-        }
+        if (!cancelled) setLoadingCategories(false)
       }
     }
 
@@ -290,59 +378,61 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
     }
   }, [onLogout])
 
-  // ========================================
-  // MEMBUKA KALENDER
-  // ========================================
+  /* ---------- Ambil pengeluaran hari ini dan transaksi terakhir ---------- */
 
-  function openDatePicker() {
-    const dateInput = tanggalInputRef.current
-
-    if (!dateInput) return
+  const loadSide = useCallback(async () => {
+    setSideError('')
 
     try {
-      if (typeof dateInput.showPicker === 'function') {
-        dateInput.showPicker()
-      } else {
-        dateInput.focus()
-      }
-    } catch {
-      dateInput.focus()
+      // Skeleton tampil minimal hanya pada pemuatan pertama
+      const minimumLoading = sideLoadedRef.current
+        ? null
+        : new Promise((resolve) => setTimeout(resolve, MIN_LOADING_MS))
+
+      const [summary, terbaru] = await Promise.all([
+        getDashboardSummary(),
+        getDashboardTerbaru(4),
+        minimumLoading,
+      ])
+
+      setTodayTotal(Number(summary?.total_pengeluaran_hari_ini) || 0)
+      setRecent(
+        Array.isArray(terbaru?.transactions) ? terbaru.transactions : [],
+      )
+    } catch (error) {
+      setSideError(error.message || 'Gagal memuat data.')
+    } finally {
+      sideLoadedRef.current = true
+      setLoadingSide(false)
     }
-  }
+  }, [])
 
-  // ========================================
-  // PERUBAHAN NOMINAL
-  // ========================================
+  useEffect(() => {
+    loadSide()
+  }, [loadSide])
 
-  function handleNominalChange(event) {
-    setNominal(event.target.value)
+  /* ---------- Perubahan isian ---------- */
 
-    setFieldErrors((previous) => ({
-      ...previous,
-      nominal: '',
-    }))
-
+  function clearError(field) {
+    setFieldErrors((previous) => ({ ...previous, [field]: '' }))
     setNotice(null)
   }
 
-  // ========================================
-  // MEMILIH KATEGORI
-  // ========================================
+  function handleNominalChange(event) {
+    // Hanya angka; angka 0 di depan dibuang
+    const digits = event.target.value
+      .replace(/\D/g, '')
+      .replace(/^0+/, '')
+      .slice(0, MAX_NOMINAL_DIGITS)
+
+    setNominal(digits)
+    clearError('nominal')
+  }
 
   function handleCategorySelect(categoryId) {
     setKategori(String(categoryId))
-
-    setFieldErrors((previous) => ({
-      ...previous,
-      kategori: '',
-    }))
-
-    setNotice(null)
+    clearError('kategori')
   }
-
-  // ========================================
-  // RESET FORM
-  // ========================================
 
   function resetForm() {
     setNominal('')
@@ -353,9 +443,7 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
     setNotice(null)
   }
 
-  // ========================================
-  // MENYIMPAN TRANSAKSI
-  // ========================================
+  /* ---------- Simpan ---------- */
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -367,59 +455,30 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
     const errors = {}
     const amount = Number(nominal)
 
-    // Validasi nominal
-    if (!nominal.trim()) {
+    if (!nominal) {
       errors.nominal = 'Nominal wajib diisi'
     } else if (!Number.isFinite(amount) || amount <= 0) {
       errors.nominal = 'Nominal harus lebih besar dari 0'
     }
 
-    // Validasi kategori
     if (!kategori) {
-      errors.kategori = 'Kategori wajib dipilih'
+      errors.kategori = 'Pilih salah satu kategori transaksi'
     }
 
-    // Jika terdapat kesalahan validasi
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
-
-      const missing = []
-
-      if (errors.nominal) missing.push('nominal')
-      if (errors.kategori) missing.push('kategori')
-
-      setNotice({
-        type: 'error',
-        message:
-          missing.length === 2
-            ? 'Nominal dan kategori wajib diisi'
-            : missing[0] === 'nominal'
-              ? errors.nominal
-              : errors.kategori,
-      })
-
       return
     }
 
-    // Memastikan kategori tersedia
     const selectedCategory = categories.find(
       (item) => String(item.id) === String(kategori),
     )
 
     if (!selectedCategory) {
-      setFieldErrors({
-        kategori: 'Silakan pilih kategori yang tersedia.',
-      })
-
-      setNotice({
-        type: 'error',
-        message: 'Kategori tidak valid. Silakan pilih kembali.',
-      })
-
+      setFieldErrors({ kategori: 'Silakan pilih kategori yang tersedia.' })
       return
     }
 
-    // Data yang dikirim ke backend
     const payload = {
       kategori_id: Number(selectedCategory.id),
       jumlah: amount,
@@ -427,58 +486,52 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
     }
 
     // Jika tanggal kosong, backend menetapkan tanggal hari ini
-    if (tanggal) {
-      payload.tanggal = tanggal
-    }
+    if (tanggal) payload.tanggal = tanggal
 
     setSaving(true)
 
     try {
       const result = await createTransaction(payload)
 
-      setNotice({
-        type: 'success',
-        message:
-          result.message ||
-          'Pengeluaran berhasil dicatat.',
-      })
+      showNotice('success', result.message || 'Pengeluaran berhasil dicatat.')
 
-      // Kosongkan form setelah berhasil
       setNominal('')
       setKategori('')
       setTanggal('')
       setCatatan('')
       setFieldErrors({})
+
+      // Perbarui "Pengeluaran Hari Ini" dan "Transaksi Terakhir"
+      loadSide()
     } catch (error) {
       if (error.status === 401) {
-        setNotice({
-          type: 'error',
-          message:
-            'Sesi login berakhir. Silakan login kembali.',
-        })
-
+        showNotice('error', 'Sesi login berakhir. Silakan login kembali.')
         onLogout?.()
         return
       }
 
-      setNotice({
-        type: 'error',
-        message:
-          error.message ||
-          'Transaksi gagal disimpan. Silakan coba kembali.',
-      })
+      showNotice(
+        'error',
+        error.message || 'Transaksi gagal disimpan. Silakan coba kembali.',
+      )
     } finally {
       setSaving(false)
     }
   }
 
-  // ========================================
-  // MENU SIDEBAR
-  // ========================================
+  /* ---------- Data turunan untuk tampilan ---------- */
 
-  // ========================================
-  // TAMPILAN HALAMAN TRANSAKSI
-  // ========================================
+  const errorCount = Object.values(fieldErrors).filter(Boolean).length
+
+  const amountValue = Number(nominal) || 0
+  const selectedCategory = categories.find(
+    (item) => String(item.id) === String(kategori),
+  )
+  const hasPreview = amountValue > 0
+
+  /* =========================================
+     TAMPILAN
+  ========================================= */
 
   return (
     <AppLayout
@@ -489,319 +542,361 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
       className="transaction-layout"
     >
       <div className="app-workspace transaction-workspace">
+        {notice && (
+          <div className={`transaction-notice ${notice.type}`} role="status">
+            {notice.message}
+          </div>
+        )}
 
-        {/* HEADER */}
+        {/* ---------- HEADER ---------- */}
         <header className="transaction-header">
+          <nav className="transaction-breadcrumb" aria-label="Breadcrumb">
+            <button
+              type="button"
+              className="transaction-home-button"
+              onClick={() => onNavigate?.('dashboard')}
+              aria-label="Ke Dashboard"
+            >
+              <HomeIcon />
+            </button>
 
-          <div className="transaction-header-icon">
-            <img src={CalendarDotsIcon} alt="" />
+            <button
+              type="button"
+              className="transaction-breadcrumb-link"
+              onClick={() => onNavigate?.('dashboard')}
+            >
+              Dashboard
+            </button>
+
+            <span className="transaction-breadcrumb-separator">
+              <ChevronRightIcon />
+            </span>
+
+            <span className="transaction-breadcrumb-current" aria-current="page">
+              Catat Transaksi
+            </span>
+          </nav>
+
+          <div className="transaction-title-row">
+            <span className="transaction-title-icon">
+              <PlusSquareIcon />
+            </span>
+
+            <div>
+              <h1>Catat Transaksi</h1>
+              <p>Lengkapi data pengeluaranmu dengan benar</p>
+            </div>
           </div>
 
-          <div>
-            <h1>Catat Transaksi Pengeluaranmu</h1>
-
-            <p>
-              Lengkapi data transaksi di bawah ini dengan benar
-            </p>
-          </div>
-
+          <img
+            className="transaction-illustration"
+            src={CalendarIllustration}
+            alt=""
+            aria-hidden="true"
+          />
         </header>
 
-        {/* FORM TRANSAKSI */}
-        <main className="transaction-main">
-
+        <div className="transaction-content">
+          {/* ---------- FORM ---------- */}
           <form
-            className="transaction-card"
+            className="transaction-card transaction-form"
             onSubmit={handleSubmit}
             noValidate
           >
+            <div className="transaction-card-title">
+              <span className="transaction-card-icon">
+                <PlusSquareIcon />
+              </span>
+              <h2>Detail Transaksi</h2>
+            </div>
 
-            {/* NOMINAL UANG */}
-            <section className="transaction-field">
-
-              <div className="transaction-field-heading">
-
-                <label htmlFor="transaction-amount">
-                  Nominal Uang
-                </label>
-
-                <span className="transaction-required">
-                  *Wajib diisi
+            {errorCount > 0 && (
+              <div className="transaction-banner" role="alert">
+                <AlertIcon />
+                <span>
+                  Ada {errorCount} kolom yang perlu diperbaiki sebelum
+                  transaksi disimpan
                 </span>
+              </div>
+            )}
 
+            {/* NOMINAL */}
+            <section className="transaction-field">
+              <div className="transaction-field-heading">
+                <label htmlFor="transaction-amount">Nominal Uang</label>
+                <span className="transaction-required">*Wajib diisi</span>
               </div>
 
               <div
-                className={`transaction-amount-input ${
+                className={`transaction-amount ${
                   fieldErrors.nominal ? 'has-error' : ''
                 }`}
               >
-
-                <span className="transaction-currency">
-                  Rp
-                </span>
+                <span className="transaction-currency">Rp</span>
 
                 <input
                   id="transaction-amount"
-                  type="number"
-                  min="1"
-                  step="1"
+                  type="text"
                   inputMode="numeric"
+                  autoComplete="off"
                   placeholder="0"
-                  value={nominal}
+                  value={formatThousands(nominal)}
                   onChange={handleNominalChange}
                   aria-invalid={Boolean(fieldErrors.nominal)}
+                  aria-describedby={
+                    fieldErrors.nominal ? 'transaction-amount-error' : undefined
+                  }
                 />
-
               </div>
 
+              <FieldError
+                id="transaction-amount-error"
+                message={fieldErrors.nominal}
+              />
             </section>
 
-            {/* KATEGORI TRANSAKSI */}
+            {/* KATEGORI */}
             <section className="transaction-field">
-
               <div className="transaction-field-heading">
-
-                <label>
-                  Kategori Transaksi
-                </label>
-
-                <span className="transaction-hint">
-                  Pilih yang paling sesuai
-                </span>
-
+                <span className="transaction-label">Kategori Transaksi</span>
+                <span className="transaction-hint">Pilih yang paling sesuai</span>
               </div>
 
               {loadingCategories ? (
                 <TransactionCategorySkeleton />
               ) : categoryError ? (
-                <p
-                  className="transaction-inline-error"
-                  role="alert"
-                >
-                  {categoryError}
+                <p className="transaction-field-error" role="alert">
+                  <AlertIcon />
+                  <span>{categoryError}</span>
                 </p>
               ) : (
-                <div className="transaction-categories">
+                <div
+                  className={`transaction-categories ${
+                    fieldErrors.kategori ? 'has-error' : ''
+                  }`}
+                  role="group"
+                  aria-label="Kategori transaksi"
+                >
+                  {categories.map((category) => {
+                    const selected = String(category.id) === String(kategori)
 
-                  {categories.map((category) => (
-                    <button
-                      key={category.id}
-                      type="button"
-                      className={`transaction-category ${
-                        String(kategori) === String(category.id)
-                          ? 'selected'
-                          : ''
-                      }`}
-                      onClick={() =>
-                        handleCategorySelect(category.id)
-                      }
-                      aria-pressed={
-                        String(kategori) === String(category.id)
-                      }
-                    >
-
-                      <CategoryIcon type={category.icon} />
-
-                      <span>
-                        {category.label}
-                      </span>
-
-                    </button>
-                  ))}
-
+                    return (
+                      <button
+                        key={category.id}
+                        type="button"
+                        className={`transaction-category ${
+                          selected ? 'selected' : ''
+                        }`}
+                        aria-pressed={selected}
+                        onClick={() => handleCategorySelect(category.id)}
+                      >
+                        <img
+                          src={assetOf(category.label).icon}
+                          alt=""
+                          className="transaction-category-icon"
+                          aria-hidden="true"
+                        />
+                        <span>{category.label}</span>
+                      </button>
+                    )
+                  })}
                 </div>
               )}
 
+              <FieldError message={fieldErrors.kategori} />
             </section>
 
-            {/* TANGGAL TRANSAKSI */}
+            {/* TANGGAL */}
             <section className="transaction-field">
-
               <div className="transaction-field-heading">
-
-                <label htmlFor="transaction-date">
-                  Tanggal Transaksi
-                </label>
-
+                <label htmlFor="transaction-date">Tanggal Transaksi</label>
               </div>
 
-              <div
-                className="transaction-date-input"
-                onClick={openDatePicker}
-              >
-
-                <span
-                  className={`transaction-date-display ${
-                    tanggal ? 'has-date' : ''
-                  }`}
-                >
-                  {tanggal
-                    ? new Date(
-                        `${tanggal}T00:00:00`,
-                      ).toLocaleDateString(
-                        'id-ID',
-                        {
-                          day: '2-digit',
-                          month: '2-digit',
-                          year: 'numeric',
-                        },
-                      )
-                    : 'dd/mm/yyyy'}
-                </span>
-
-                <button
-                  type="button"
-                  className="transaction-date-icon-button"
-                  aria-label="Pilih tanggal transaksi"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    openDatePicker()
-                  }}
-                >
-                  <img src={CalendarDotsIcon} alt="" />
-                </button>
-
-                <input
-                  ref={tanggalInputRef}
-                  id="transaction-date"
-                  className="transaction-date-native-input"
-                  type="date"
-                  value={tanggal}
-                  tabIndex={-1}
-                  onChange={(event) => {
-                    setTanggal(event.target.value)
-                    setNotice(null)
-                  }}
-                  aria-label="Tanggal transaksi"
-                />
-
-              </div>
-
+              <DateControl
+                id="transaction-date"
+                value={tanggal}
+                onChange={(event) => setTanggal(event.target.value)}
+              />
             </section>
 
-            {/* KETERANGAN TAMBAHAN */}
+            {/* DESKRIPSI */}
             <section className="transaction-field">
-
               <div className="transaction-field-heading">
-
-                <label htmlFor="transaction-description">
-                  Keterangan Tambahan
-                </label>
-
-                <span className="transaction-hint">
-                  Opsional
-                </span>
-
+                <label htmlFor="transaction-note">Deskripsi</label>
               </div>
 
-              <div className="transaction-description-input">
-
-                <span className="transaction-description-icon">
-
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 6h16M4 12h16M4 18h10" />
-                  </svg>
-
+              <div className="transaction-note">
+                <span className="transaction-input-icon">
+                  <DocumentIcon />
                 </span>
 
                 <textarea
-                  id="transaction-description"
-                  rows="2"
-                  placeholder="Contoh: Makan siang nasi padang"
+                  id="transaction-note"
+                  placeholder="Contoh: makan siang di warung"
                   value={catatan}
-                  onChange={(event) => {
-                    setCatatan(event.target.value)
-                    setNotice(null)
-                  }}
+                  onChange={(event) => setCatatan(event.target.value)}
+                  rows={3}
                 />
-
               </div>
-
             </section>
 
-            {/* NOTIFIKASI */}
-            <div
-              className="transaction-feedback"
-              aria-live="polite"
-            >
-
-              {notice && (
-                <p
-                  className={`transaction-notice ${
-                    notice.type === 'success'
-                      ? 'is-success'
-                      : 'is-error'
-                  }`}
-                  role={
-                    notice.type === 'error'
-                      ? 'alert'
-                      : 'status'
-                  }
-                >
-
-                  <InfoIcon />
-
-                  <span>
-                    {notice.message}
-                  </span>
-
-                </p>
-              )}
-
-            </div>
-
-            {/* TOMBOL SIMPAN DAN RESET */}
+            {/* TOMBOL */}
             <div className="transaction-actions">
-
               <button
                 type="submit"
-                className="transaction-save-button"
-                disabled={
-                  saving ||
-                  loadingCategories ||
-                  Boolean(categoryError)
-                }
+                className="transaction-save"
+                disabled={saving}
               >
-
-                <SaveIcon />
-
-                <span>
-                  {saving
-                    ? 'Menyimpan...'
-                    : 'Simpan Transaksi'}
-                </span>
-
+                <CheckIcon />
+                {saving ? 'Menyimpan...' : 'Simpan Transaksi'}
               </button>
 
               <button
                 type="button"
-                className="transaction-reset-button"
+                className="transaction-reset"
                 onClick={resetForm}
                 disabled={saving}
               >
-
                 <ResetIcon />
-
-                <span>
-                  Reset
-                </span>
-
+                Reset
               </button>
-
             </div>
-
           </form>
 
-        </main>
+          {/* ---------- PANEL KANAN ---------- */}
+          <aside className="transaction-side">
+            {/* Pengeluaran hari ini */}
+            <section className="transaction-card transaction-today">
+              <span className="transaction-wallet">
+                <img src={WalletIcon} alt="" aria-hidden="true" />
+              </span>
 
+              <div>
+                <p>Pengeluaran Hari Ini</p>
+
+                {loadingSide ? (
+                  <span className="skeleton transaction-skeleton-amount" />
+                ) : (
+                  <strong className={todayTotal > 0 ? '' : 'is-empty'}>
+                    {sideError ? '-' : formatRupiah(todayTotal)}
+                  </strong>
+                )}
+              </div>
+            </section>
+
+            {/* Pratinjau */}
+            <section
+              className="transaction-card transaction-preview"
+              aria-label="Pratinjau transaksi"
+            >
+              <div className="transaction-card-title small">
+                <span className="transaction-card-icon">
+                  <ReceiptIcon />
+                </span>
+                <h2>Pratinjau Transaksi</h2>
+              </div>
+
+              <p className="transaction-preview-label">Total pengeluaran</p>
+
+              <strong
+                className={`transaction-preview-amount ${
+                  hasPreview ? '' : 'is-empty'
+                }`}
+              >
+                {formatRupiah(amountValue)}
+              </strong>
+
+              {selectedCategory && (
+                <span className="transaction-preview-chip">
+                  <img
+                    src={assetOf(selectedCategory.label).icon}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  {selectedCategory.label}
+                </span>
+              )}
+
+              <dl className="transaction-preview-rows">
+                <div>
+                  <dt>Tanggal</dt>
+                  <dd>{tanggal ? formatTanggal(tanggal) : '—'}</dd>
+                </div>
+
+                <div>
+                  <dt>Deskripsi</dt>
+                  <dd title={catatan.trim() || undefined}>
+                    {catatan.trim() || '—'}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            {/* Transaksi terakhir */}
+            <section className="transaction-card transaction-recent">
+              <div className="transaction-card-title small">
+                <span className="transaction-card-icon">
+                  <ClockIcon />
+                </span>
+                <h2>Transaksi Terakhir</h2>
+              </div>
+
+              {loadingSide ? (
+                <ul className="transaction-recent-list" aria-busy="true">
+                  {[0, 1, 2, 3].map((item) => (
+                    <li key={item}>
+                      <span className="skeleton transaction-skeleton-tile" />
+                      <div className="transaction-recent-info">
+                        <span className="skeleton transaction-skeleton-line" />
+                        <span className="skeleton transaction-skeleton-line short" />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : sideError ? (
+                <p className="transaction-recent-empty" role="alert">
+                  Gagal memuat transaksi terakhir.
+                </p>
+              ) : recent.length === 0 ? (
+                <p className="transaction-recent-empty">
+                  belum ada catatan transaksi
+                </p>
+              ) : (
+                <>
+                  <ul className="transaction-recent-list">
+                    {recent.map((item) => (
+                      <li key={item.transaksi_id}>
+                        <img
+                          src={assetOf(item.nama_kategori).tile}
+                          alt={item.nama_kategori}
+                          className="transaction-recent-icon"
+                        />
+
+                        <div className="transaction-recent-info">
+                          <strong>{item.catatan || item.nama_kategori}</strong>
+                          <span>{formatTanggal(item.tanggal)}</span>
+                        </div>
+
+                        <span className="transaction-recent-amount">
+                          {formatRupiah(item.jumlah)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    className="transaction-recent-link"
+                    onClick={() => onNavigate?.('riwayat')}
+                  >
+                    Lihat semua riwayat
+                    <ChevronRightIcon />
+                  </button>
+                </>
+              )}
+            </section>
+          </aside>
+        </div>
       </div>
     </AppLayout>
   )

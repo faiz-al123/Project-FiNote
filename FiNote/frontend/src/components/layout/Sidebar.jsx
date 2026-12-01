@@ -3,7 +3,6 @@ import DashboardImg from '../../assets1/sidebar/Dashboard.png'
 import TransaksiImg from '../../assets1/sidebar/Transaksi.png'
 import RiwayatImg from '../../assets1/sidebar/Riwayat.png'
 import PengingatImg from '../../assets1/sidebar/Pengingat.png'
-import KeluarImg from '../../assets1/sidebar/Keluar.png'
 import ProfileIcon from '../../assets/dashboard-assets/ikon profile.png'
 import './Sidebar.css'
 
@@ -23,9 +22,11 @@ const MENU_ITEMS = [
  * - activePage : id menu yang sedang aktif ('dashboard' | 'transaksi' | 'riwayat' | 'pengingat' | 'profil')
  * - user       : data pengguna dari App.jsx
  * - onNavigate : dipanggil dengan id halaman tujuan
- * - onLogout   : dipanggil saat tombol keluar ditekan
+ *
+ * Tombol keluar tidak ada di sidebar. Keluar dilakukan dari halaman Profil
+ * (kartu "Sesi & Keluar Akun").
  */
-function Sidebar({ activePage, user, onNavigate, onLogout }) {
+function Sidebar({ activePage, user, onNavigate }) {
   const username =
     user?.username ||
     user?.nama ||
@@ -87,10 +88,6 @@ function Sidebar({ activePage, user, onNavigate, onLogout }) {
             >
               <path d="m6 9 6 6 6-6" />
             </svg>
-          </button>
-
-          <button type="button" className="sidebar-logout" onClick={onLogout}>
-            <img src={KeluarImg} alt="Keluar" draggable="false" />
           </button>
         </div>
       </div>

@@ -1,97 +1,259 @@
 /* ========================================
-   HALAMAN TRANSAKSI FINOTE
-   Mengikuti desain high fidelity UI/UX
+   HALAMAN TRANSAKSI (desain baru)
+   Sidebar : components/layout/Sidebar.css
+   Kerangka: components/layout/Layout.css
 ======================================== */
 
-/* Ukuran sidebar TIDAK diatur di sini, mengikuti DashboardPage.css
-   agar sama di semua halaman (Dashboard, Transaksi, Riwayat, Pengingat). */
 .transaction-layout {
-  min-height: 100vh;
-  background: #F1F4FD;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #102039;
-}
+  --tx-blue: #3d83f6;
+  --tx-blue-soft: #cfe0ff;
+  --tx-navy: #101b3d;
+  --tx-muted: #4b556f;
+  --tx-line: #dbe7ff;
+  --tx-empty: #9eadc7;
+  --tx-red: #dc3b44;
 
-/* AREA KONTEN */
+  background: #eef3ff;
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+}
 
 .transaction-workspace {
-  min-width: 0;
-  flex: 1;
+  position: relative;
+  background: #eef3ff;
 }
 
-/* HEADER */
+/* ---------- Notifikasi ---------- */
+
+.transaction-notice {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 30;
+  max-width: calc(100% - 30px);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  transform: translateX(-50%);
+  box-shadow: 0 6px 20px rgba(16, 27, 61, 0.1);
+}
+
+.transaction-notice.success {
+  background: #dfffcc;
+  color: #0b8605;
+}
+
+.transaction-notice.error {
+  background: #ffe3e3;
+  color: #b3261e;
+}
+
+/* ---------- Header ---------- */
 
 .transaction-header {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 111px;
-  padding: 4px 29px 0;
-  box-sizing: border-box;
-  border: none;
-  background: #F1F4FD;
+  position: relative;
+  padding: 24px 24px 22px;
 }
 
-.transaction-header-icon {
+.transaction-breadcrumb {
   display: flex;
-  flex: 0 0 43px;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  font-size: 15px;
+}
+
+.transaction-home-button {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 43px;
-  height: 43px;
-  border-radius: 10px;
-  background: #DFE6FB;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--tx-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--tx-navy);
+  cursor: pointer;
 }
 
-.transaction-header-icon img {
-  display: block;
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
+.transaction-home-button svg {
+  width: 22px;
+  height: 22px;
 }
 
-.transaction-header h1 {
+.transaction-breadcrumb-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6b7690;
+  font: inherit;
+  cursor: pointer;
+}
+
+.transaction-breadcrumb-link:hover {
+  color: var(--tx-blue);
+}
+
+.transaction-breadcrumb-separator {
+  display: flex;
+  color: var(--tx-muted);
+}
+
+.transaction-breadcrumb-separator svg {
+  width: 16px;
+  height: 16px;
+}
+
+.transaction-breadcrumb-current {
+  color: var(--tx-navy);
+  font-weight: 600;
+}
+
+.transaction-home-button:focus-visible,
+.transaction-breadcrumb-link:focus-visible {
+  outline: 2px solid var(--tx-blue);
+  outline-offset: 2px;
+}
+
+.transaction-title-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 12px;
+}
+
+.transaction-title-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 80px;
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  background: var(--tx-blue-soft);
+  color: var(--tx-blue);
+}
+
+.transaction-title-icon svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.5;
+}
+
+.transaction-title-row h1 {
   margin: 0;
-  color: #102039;
-  font-size: 28px;
+  color: var(--tx-navy);
+  font-size: 40px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.15;
 }
 
-.transaction-header p {
-  margin: 2px 0 0;
-  color: #4B5262;
-  font-size: 16px;
-  line-height: 1.4;
+.transaction-title-row p {
+  margin: 6px 0 0;
+  color: var(--tx-muted);
+  font-size: 18px;
 }
 
-/* KARTU FORM */
+.transaction-illustration {
+  position: absolute;
+  top: 26px;
+  right: 24px;
+  width: 190px;
+  height: auto;
+  pointer-events: none;
+}
 
-.transaction-main {
-  width: 100%;
-  padding: 56px 40px 40px;
-  box-sizing: border-box;
+/* ---------- Grid isi halaman ---------- */
+
+.transaction-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.76fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 0 24px 28px;
+}
+
+.transaction-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
 }
 
 .transaction-card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 1260px;
-  min-height: 890px;
-  margin: 0 auto;
-  padding: 50px 32px 20px;
-  box-sizing: border-box;
-  border: none;
-  border-radius: 16px;
-  background: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(30, 55, 100, 0.035);
+  padding: 28px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(61, 131, 246, 0.08);
 }
 
-/* FIELD */
+/* ---------- Judul kartu ---------- */
+
+.transaction-card-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.transaction-card-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--tx-blue);
+}
+
+.transaction-card-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.transaction-card-title h2 {
+  margin: 0;
+  color: var(--tx-navy);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.transaction-card-title.small h2 {
+  font-size: 22px;
+}
+
+/* ---------- Banner kesalahan ---------- */
+
+.transaction-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px 18px;
+  border: 1px solid #f9d5d7;
+  border-radius: 12px;
+  background: #fde8e9;
+  color: #b3262b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.transaction-banner svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--tx-red);
+}
+
+/* ---------- Kolom form ---------- */
 
 .transaction-field {
-  margin-bottom: 42px;
+  margin-top: 36px;
+}
+
+.transaction-banner + .transaction-field {
+  margin-top: 22px;
+}
+
+.transaction-card-title + .transaction-field {
+  margin-top: 30px;
 }
 
 .transaction-field-heading {
@@ -99,98 +261,102 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
-.transaction-field-heading label {
-  color: #102039;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 24px;
+.transaction-field-heading label,
+.transaction-label {
+  color: var(--tx-navy);
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .transaction-required {
-  color: #FF0000;
-  font-size: 15px;
-  white-space: nowrap;
+  color: #c1272d;
+  font-size: 14px;
 }
 
 .transaction-hint {
-  color: #50576A;
-  font-size: 15px;
-  text-align: right;
+  color: var(--tx-muted);
+  font-size: 14px;
 }
 
-/* NOMINAL UANG */
-
-.transaction-amount-input {
+.transaction-field-error {
   display: flex;
   align-items: center;
-  width: 100%;
-  height: 84px;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: #b3262b;
+  font-size: 14px;
+}
+
+.transaction-field-error svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--tx-red);
+}
+
+/* Nominal */
+
+.transaction-amount {
+  display: flex;
+  height: 70px;
   overflow: hidden;
-  border: 1px solid #222222;
-  border-radius: 11px;
-  background: #F1F4FD;
-  box-sizing: border-box;
+  border: 2px solid var(--tx-blue-soft);
+  border-radius: 16px;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.transaction-amount-input:focus-within {
-  border-color: #4285ED;
-}
-
-.transaction-amount-input.has-error {
-  border-color: #E51C23;
+.transaction-amount:focus-within {
+  border-color: var(--tx-blue);
+  box-shadow: 0 0 0 4px rgba(61, 131, 246, 0.12);
 }
 
 .transaction-currency {
   display: flex;
-  flex: 0 0 62px;
   align-items: center;
   justify-content: center;
-  align-self: stretch;
-  background: #F1F4FD;
-  color: #102039;
-  font-size: 16px;
-  font-weight: 700;
+  flex: 0 0 72px;
+  background: #eef3ff;
+  color: var(--tx-muted);
+  font-size: 20px;
 }
 
-.transaction-amount-input input {
-  width: 100%;
+.transaction-amount input {
+  flex: 1;
   min-width: 0;
-  height: 100%;
-  padding: 0 22px;
-  box-sizing: border-box;
-  border: none;
-  outline: none;
+  padding: 0 24px;
+  border: 0;
+  outline: 0;
   background: transparent;
-  color: #102039;
+  color: var(--tx-navy);
   font-family: inherit;
   font-size: 30px;
   font-weight: 700;
-  appearance: textfield;
-  -moz-appearance: textfield;
 }
 
-.transaction-amount-input input::-webkit-outer-spin-button,
-.transaction-amount-input input::-webkit-inner-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
+.transaction-amount input::placeholder {
+  color: var(--tx-empty);
 }
 
-.transaction-amount-input input::placeholder {
-  color: #C3CBDD;
-  font-weight: 500;
-  opacity: 1;
+.transaction-amount.has-error {
+  border-color: var(--tx-red);
+  box-shadow: 0 0 0 4px rgba(220, 59, 68, 0.1);
 }
 
-/* KATEGORI */
+.transaction-amount.has-error .transaction-currency {
+  background: #fde8e9;
+  color: #c1272d;
+}
+
+/* Kategori */
 
 .transaction-categories {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 25px;
-  max-width: 784px;
+  gap: 14px;
 }
 
 .transaction-category {
@@ -198,751 +364,487 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-width: 0;
-  height: 62px;
+  height: 60px;
   padding: 0 12px;
-  box-sizing: border-box;
-  border: 1px solid #222222;
-  border-radius: 11px;
-  background: #F1F4FD;
-  color: #102039;
+  border: 1.5px solid var(--tx-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--tx-navy);
   font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.transaction-category:hover {
+  background: #f4f8ff;
 }
 
 .transaction-category-icon {
-  display: block;
-  flex: 0 0 24px;
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
   object-fit: contain;
 }
 
-.transaction-category:hover {
-  background: #E5ECFC;
-  border-color: #4285ED;
-}
-
 .transaction-category.selected {
-  border-color: #4285ED;
-  background: #DCE8FF;
-  color: #164BB5;
+  border-color: var(--tx-blue);
+  background: var(--tx-blue);
+  color: #fff;
 }
 
-/* TANGGAL TRANSAKSI */
+/* Ikon kategori berwarna gelap diubah menjadi putih saat dipilih */
+.transaction-category.selected .transaction-category-icon {
+  filter: brightness(0) invert(1);
+}
 
-.transaction-date-input {
+.transaction-categories.has-error .transaction-category:not(.selected) {
+  border-color: var(--tx-red);
+}
+
+.transaction-category:focus-visible,
+.transaction-save:focus-visible,
+.transaction-reset:focus-visible,
+.transaction-recent-link:focus-visible {
+  outline: 2px solid var(--tx-blue);
+  outline-offset: 2px;
+}
+
+/* Tanggal dan deskripsi */
+
+.transaction-date,
+.transaction-note {
   position: relative;
   display: flex;
-  align-items: center;
   gap: 12px;
+  border: 1.5px solid var(--tx-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--tx-navy);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.transaction-date {
+  align-items: center;
+  height: 56px;
+  padding: 0 18px;
+}
+
+.transaction-note {
+  align-items: flex-start;
+  min-height: 118px;
+  padding: 18px;
+}
+
+.transaction-date:focus-within,
+.transaction-note:focus-within {
+  border-color: var(--tx-blue);
+  box-shadow: 0 0 0 4px rgba(61, 131, 246, 0.12);
+}
+
+.transaction-input-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--tx-navy);
+}
+
+.transaction-input-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.transaction-date-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.transaction-date-text.is-placeholder {
+  color: var(--tx-empty);
+}
+
+.transaction-date-native {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 696px;
-  height: 62px;
-  padding: 0 20px;
-  box-sizing: border-box;
-  border: 1px solid #222222;
-  border-radius: 11px;
-  background: #F1F4FD;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
   cursor: pointer;
 }
 
-.transaction-date-input:focus-within {
-  border-color: #4285ED;
+.transaction-date-native::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
 }
 
-.transaction-date-icon-button {
+.transaction-note textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: vertical;
+  background: transparent;
+  color: var(--tx-navy);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.transaction-note textarea::placeholder {
+  color: var(--tx-empty);
+}
+
+/* Tombol */
+
+.transaction-actions {
   display: flex;
-  flex: 0 0 26px;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.transaction-save,
+.transaction-reset {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 30px;
-  padding: 0;
-  border: none;
-  background: transparent;
+  gap: 10px;
+  height: 56px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
 }
 
-.transaction-date-icon-button img {
+.transaction-save svg,
+.transaction-reset svg {
+  width: 20px;
+  height: 20px;
+}
+
+.transaction-save {
+  flex: 1;
+  border: 0;
+  background: var(--tx-blue);
+  color: #fff;
+}
+
+.transaction-save:hover:not(:disabled) {
+  background: #2f72e0;
+}
+
+.transaction-reset {
+  flex: 0 0 150px;
+  border: 1.5px solid #1b2a52;
+  background: #fff;
+  color: var(--tx-navy);
+}
+
+.transaction-reset:hover:not(:disabled) {
+  background: #f4f8ff;
+}
+
+.transaction-save:disabled,
+.transaction-reset:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* ---------- Pengeluaran hari ini ---------- */
+
+.transaction-today {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.transaction-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--tx-blue-soft);
+}
+
+.transaction-wallet img {
+  width: 28px;
+  height: 28px;
+}
+
+.transaction-today p {
+  margin: 0 0 4px;
+  color: var(--tx-navy);
+  font-size: 15px;
+}
+
+.transaction-today strong {
+  color: var(--tx-navy);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.transaction-today strong.is-empty {
+  color: var(--tx-empty);
+}
+
+/* ---------- Pratinjau ---------- */
+
+.transaction-preview-label {
+  margin: 22px 0 6px;
+  color: var(--tx-muted);
+  font-size: 15px;
+}
+
+.transaction-preview-amount {
   display: block;
-  width: 26px;
-  height: 26px;
+  color: var(--tx-navy);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.transaction-preview-amount.is-empty {
+  color: var(--tx-empty);
+}
+
+.transaction-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 9px 22px 9px 16px;
+  border-radius: 10px;
+  background: var(--tx-line);
+  color: var(--tx-navy);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.transaction-preview-chip img {
+  width: 20px;
+  height: 20px;
   object-fit: contain;
 }
 
-.transaction-date-icon-button:focus-visible {
-  outline: 2px solid #4285ED;
-  outline-offset: 3px;
-  border-radius: 4px;
+.transaction-preview-rows {
+  margin: 22px 0 0;
 }
 
-.transaction-date-display {
-  flex: 1;
-  color: #6F7686;
-  font-family: inherit;
-  font-size: 16px;
-  pointer-events: none;
-}
-
-.transaction-date-display.has-date {
-  color: #102039;
-}
-
-.transaction-date-native-input {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* KETERANGAN TAMBAHAN */
-
-.transaction-description-input {
+.transaction-preview-rows > div {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  width: 100%;
-  height: 84px;
-  padding: 16px 20px 0 20px;
-  box-sizing: border-box;
-  border: 1px solid #222222;
-  border-radius: 11px;
-  background: #F1F4FD;
-}
-
-.transaction-description-input:focus-within {
-  border-color: #4285ED;
-}
-
-.transaction-description-icon {
-  display: flex;
-  flex: 0 0 19px;
-  width: 19px;
-  height: 24px;
   align-items: center;
-  color: #2B3142;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  border-bottom: 1px solid #eef3ff;
 }
 
-.transaction-description-icon svg {
-  width: 19px;
-  height: 19px;
+.transaction-preview-rows > div:last-child {
+  border-bottom: 0;
 }
 
-.transaction-description-input textarea {
-  flex: 1;
-  width: 100%;
+.transaction-preview-rows dt {
+  color: var(--tx-muted);
+  font-size: 15px;
+}
+
+.transaction-preview-rows dd {
   min-width: 0;
-  height: 100%;
-  padding: 0;
-  resize: none;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #102039;
-  font-family: inherit;
-  font-size: 16px;
-  line-height: 24px;
-}
-
-.transaction-description-input textarea::placeholder {
-  color: #6F7686;
-  opacity: 1;
-}
-
-/* NOTIFIKASI */
-
-.transaction-feedback {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-height: 60px;
-  padding-right: 222px;
-}
-
-.transaction-notice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  max-width: 65%;
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
+  overflow: hidden;
+  color: var(--tx-navy);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.transaction-notice svg {
-  flex: 0 0 22px;
-  width: 22px;
-  height: 22px;
-}
+/* ---------- Transaksi terakhir ---------- */
 
-.transaction-notice.is-success {
-  color: #16803D;
-}
-
-.transaction-notice.is-error {
-  color: #F01414;
-}
-
-.transaction-inline-error {
-  margin: 8px 0 0;
-  color: #E51C23;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* TOMBOL */
-
-.transaction-actions {
+.transaction-recent-list {
   display: flex;
-  align-items: stretch;
-  gap: 11px;
-  width: 100%;
+  flex-direction: column;
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.transaction-save-button,
-.transaction-reset-button {
+.transaction-recent-list li {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 60px;
-  padding: 0 16px;
-  box-sizing: border-box;
-  border: 1px solid #222222;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 20px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease;
+  gap: 16px;
+  padding: 8px 0;
 }
 
-.transaction-save-button {
+.transaction-recent-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+}
+
+.transaction-recent-info {
+  display: flex;
   flex: 1;
-  background: #3D82F6;
-  color: #FFFFFF;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.transaction-save-button:hover {
-  background: #2A6FE3;
+.transaction-recent-info strong {
+  overflow: hidden;
+  color: var(--tx-navy);
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.transaction-reset-button {
-  flex: 0 0 211px;
-  background: #F1F4FD;
-  color: #111111;
+.transaction-recent-info span {
+  color: var(--tx-muted);
+  font-size: 14px;
 }
 
-.transaction-reset-button:hover {
-  background: #D8E4FD;
+.transaction-recent-amount {
+  flex-shrink: 0;
+  color: var(--tx-navy);
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.transaction-save-button svg,
-.transaction-reset-button svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
+.transaction-recent-empty {
+  margin: 14px 0 0;
+  color: var(--tx-muted);
+  font-size: 15px;
 }
 
-.transaction-save-button:disabled,
-.transaction-reset-button:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+.transaction-recent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tx-blue);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.transaction-save-button:focus-visible,
-.transaction-reset-button:focus-visible,
-.transaction-category:focus-visible {
-  outline: 2px solid #164BB5;
-  outline-offset: 3px;
+.transaction-recent-link svg {
+  width: 16px;
+  height: 16px;
 }
 
-/* RESPONSIVE TABLET */
+/* ---------- Skeleton panel kanan ---------- */
 
-@media (max-width: 1024px) {
-  .transaction-header {
-    padding-right: 30px;
-    padding-left: 30px;
+.transaction-skeleton-amount {
+  display: block;
+  width: 150px;
+  height: 32px;
+}
+
+.transaction-skeleton-tile {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.transaction-skeleton-line {
+  display: block;
+  width: 70%;
+  height: 14px;
+}
+
+.transaction-skeleton-line.short {
+  width: 40%;
+}
+
+/* ---------- Responsif ---------- */
+
+@media (max-width: 1100px) {
+  .transaction-content {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .transaction-main {
-    padding: 32px 20px;
-  }
-
-  .transaction-card {
-    padding: 36px 24px 20px;
-  }
 }
 
-/* RESPONSIVE MOBILE */
+@media (max-width: 1000px) {
+  .transaction-illustration {
+    display: none;
+  }
+}
 
 @media (max-width: 768px) {
-  .transaction-layout {
-    flex-direction: column;
-  }
-
   .transaction-header {
-    min-height: 85px;
-    padding: 18px;
+    padding: 18px 16px 16px;
   }
 
-  .transaction-header h1 {
-    font-size: 20px;
+  .transaction-content {
+    padding: 0 16px 24px;
   }
 
-  .transaction-header p {
-    font-size: 13px;
+  .transaction-title-icon {
+    flex-basis: 60px;
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
   }
 
-  .transaction-main {
-    padding: 16px 12px 25px;
+  .transaction-title-icon svg {
+    width: 28px;
+    height: 28px;
   }
 
-  .transaction-card {
-    min-height: auto;
-    padding: 25px 18px 20px;
-    border-radius: 16px;
+  .transaction-title-row h1 {
+    font-size: 30px;
   }
 
-  .transaction-field {
-    margin-bottom: 28px;
-  }
-
-  .transaction-field-heading label {
+  .transaction-title-row p {
     font-size: 16px;
   }
+}
 
-  .transaction-hint,
-  .transaction-required {
-    font-size: 12px;
-  }
-
-  .transaction-amount-input {
-    height: 68px;
-  }
-
-  .transaction-amount-input input {
-    font-size: 24px;
+@media (max-width: 600px) {
+  .transaction-card {
+    padding: 20px;
   }
 
   .transaction-categories {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    max-width: none;
   }
 
-  .transaction-category {
-    height: 54px;
-    font-size: 14px;
+  .transaction-amount input {
+    font-size: 24px;
   }
 
-  .transaction-date-input {
-    max-width: none;
-  }
-
-  .transaction-feedback {
-    min-height: 56px;
-    margin-bottom: 8px;
-    padding-right: 0;
-  }
-
-  .transaction-notice {
-    font-size: 15px;
+  .transaction-preview-amount {
+    font-size: 36px;
   }
 
   .transaction-actions {
-    gap: 8px;
+    flex-direction: column;
   }
 
-  .transaction-save-button,
-  .transaction-reset-button {
-    height: 52px;
-    padding: 0 10px;
-    font-size: 15px;
-  }
-
-  .transaction-reset-button {
-    flex-basis: 120px;
-  }
-}
-
-@media (max-width: 420px) {
-  .transaction-header-icon {
-    flex-basis: 36px;
-    width: 36px;
-    height: 36px;
-  }
-
-  .transaction-header h1 {
-    font-size: 17px;
-  }
-
-  .transaction-header p {
-    font-size: 12px;
-  }
-
-  .transaction-field-heading {
-    align-items: flex-start;
-  }
-
-  .transaction-save-button,
-  .transaction-reset-button {
-    gap: 5px;
-    font-size: 13px;
-  }
-
-  .transaction-reset-button {
-    flex-basis: 96px;
-  }
-}
-
-/* ==========================================
-   PENYESUAIAN SKALA DESAIN UI/UX FINOTE
-   Acuan SVG: 1728 x 1117
-========================================== */
-
-/* AREA KONTEN */
-.transaction-workspace {
-  flex: 1;
-  min-width: 0;
-}
-
-/* HEADER */
-.transaction-header {
-  min-height: 6.43vw;
-  padding: 0 3.82vw;
-  gap: 1.2vw;
-}
-
-.transaction-header-icon {
-  flex: 0 0 1.45vw;
-  width: 1.45vw;
-  height: 1.45vw;
-  border-radius: 0;
-  background: transparent; /* desain: ikon polos tanpa kotak */
-}
-
-.transaction-header-icon img {
-  width: 1.45vw;
-  height: 1.45vw;
-}
-
-.transaction-header h1 {
-  font-size: 1.62vw;
-}
-
-.transaction-header p {
-  font-size: 0.93vw;
-}
-
-/* AREA FORM */
-.transaction-main {
-  padding: 3.24vw 6.43vw 2.31vw;
-}
-
-.transaction-card {
-  width: 100%;
-  max-width: 73vw;
-  min-height: 51.56vw;
-  padding: 2.89vw 1.85vw 1.16vw;
-  border-radius: 0.94vw;
-}
-
-/* JARAK ANTAR FIELD */
-.transaction-field {
-  margin-bottom: 2.43vw;
-}
-
-.transaction-field-heading {
-  margin-bottom: 0.81vw;
-}
-
-.transaction-field-heading label {
-  font-size: 1.16vw;
-  line-height: 1.4;
-}
-
-.transaction-required,
-.transaction-hint {
-  font-size: 0.87vw;
-}
-
-/* NOMINAL */
-.transaction-amount-input {
-  height: max(48px, 3.53vw);
-  border-radius: 0.81vw;
-}
-
-.transaction-currency {
-  flex-basis: 3.59vw;
-  font-size: 0.93vw;
-}
-
-.transaction-amount-input input {
-  padding: 0 1.27vw;
-  font-size: 1.2vw;
-  font-weight: 500;
-}
-
-.transaction-amount-input input::placeholder {
-  color: #8a8f9c;
-  font-weight: 400;
-}
-
-/* KATEGORI */
-.transaction-categories {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.2vw;
-  max-width: 40.9vw;
-}
-
-.transaction-category {
-  height: max(40px, 2.77vw);
-  gap: 0.69vw;
-  padding: 0 0.69vw;
-  border-radius: 0.69vw;
-  font-size: 0.93vw;
-}
-
-.transaction-category-icon {
-  flex-basis: 1.39vw;
-  width: 1.39vw;
-  height: 1.39vw;
-}
-
-/* TANGGAL */
-.transaction-date-input {
-  max-width: none;
-  height: max(48px, 3.59vw);
-  gap: 0.69vw;
-  padding: 0 1.56vw;
-  border-radius: 0.69vw;
-}
-
-.transaction-date-icon-button {
-  flex-basis: 1.5vw;
-  width: 1.5vw;
-  height: 1.74vw;
-}
-
-.transaction-date-icon-button img {
-  width: 1.5vw;
-  height: 1.5vw;
-}
-
-.transaction-date-display {
-  font-size: 0.93vw;
-}
-
-/* KETERANGAN */
-.transaction-description-input {
-  height: 4.86vw;
-  padding: 0.93vw 1.16vw;
-  gap: 0.58vw;
-  border-radius: 0.69vw;
-}
-
-.transaction-description-icon {
-  flex-basis: 1.1vw;
-  width: 1.1vw;
-}
-
-.transaction-description-icon svg {
-  width: 1.1vw;
-  height: 1.1vw;
-}
-
-.transaction-description-input textarea {
-  font-size: 0.93vw;
-  line-height: 1.4;
-}
-
-/* NOTIFIKASI */
-.transaction-feedback {
-  min-height: 3.47vw;
-  padding-right: 12.85vw;
-}
-
-.transaction-notice {
-  font-size: 1.16vw;
-  gap: 0.58vw;
-}
-
-/* TOMBOL */
-.transaction-actions {
-  gap: 0.64vw;
-}
-
-.transaction-save-button,
-.transaction-reset-button {
-  height: 3.47vw;
-  padding: 0 0.93vw;
-  border-radius: 0.58vw;
-  font-size: 1.16vw;
-  gap: 0.58vw;
-}
-
-.transaction-reset-button {
-  flex-basis: 12.21vw;
-}
-
-/* RESPONSIVE DESKTOP KECIL */
-@media (max-width: 1100px) and (min-width: 769px) {
-  .transaction-header h1 {
-    font-size: 20px;
-  }
-
-  .transaction-header p {
-    font-size: 13px;
-  }
-
-  .transaction-field-heading label {
-    font-size: 16px;
-  }
-
-  .transaction-required,
-  .transaction-hint,
-  .transaction-category,
-  .transaction-date-display,
-  .transaction-description-input textarea {
-    font-size: 13px;
-  }
-}
-
-/* RESPONSIVE MOBILE */
-@media (max-width: 768px) {
-  .transaction-header {
-    min-height: 85px;
-    padding: 18px;
-  }
-
-  .transaction-header-icon {
-    flex: 0 0 36px;
-    width: 36px;
-    height: 36px;
-  }
-
-  .transaction-header-icon img {
-    width: 26px;
-    height: 26px;
-  }
-
-  .transaction-header h1 {
-    font-size: 20px;
-  }
-
-  .transaction-header p {
-    font-size: 13px;
-  }
-
-  .transaction-main {
-    padding: 16px 12px 25px;
-  }
-
-  .transaction-card {
-    max-width: none;
-    min-height: auto;
-    padding: 25px 18px 20px;
-    border-radius: 16px;
-  }
-
-  .transaction-field {
-    margin-bottom: 28px;
-  }
-
-  .transaction-field-heading label {
-    font-size: 16px;
-  }
-
-  .transaction-required,
-  .transaction-hint {
-    font-size: 12px;
-  }
-
-  .transaction-amount-input {
-    height: 68px;
-  }
-
-  .transaction-currency {
-    flex-basis: 62px;
-    font-size: 16px;
-  }
-
-  .transaction-amount-input input {
-    font-size: 24px;
-  }
-
-  .transaction-categories {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: none;
-    gap: 12px;
-  }
-
-  .transaction-category {
-    height: 54px;
-    font-size: 14px;
-    gap: 8px;
-  }
-
-  .transaction-category-icon {
-    flex-basis: 24px;
-    width: 24px;
-    height: 24px;
-  }
-
-  .transaction-date-input {
-    max-width: none;
-    height: 54px;
-    padding: 0 16px;
-  }
-
-  .transaction-date-icon-button,
-  .transaction-date-icon-button img {
-    width: 26px;
-    height: 26px;
-  }
-
-  .transaction-date-display {
-    font-size: 14px;
-  }
-
-  .transaction-description-input {
-    height: 68px;
-    padding: 16px;
-  }
-
-  .transaction-description-input textarea {
-    font-size: 14px;
-  }
-
-  .transaction-feedback {
-    min-height: 56px;
-    padding-right: 0;
-  }
-
-  .transaction-notice {
-    font-size: 15px;
-  }
-
-  .transaction-save-button,
-  .transaction-reset-button {
-    height: 52px;
-    font-size: 15px;
-  }
-
-  .transaction-reset-button {
-    flex-basis: 120px;
+  .transaction-reset {
+    flex-basis: 56px;
   }
 }

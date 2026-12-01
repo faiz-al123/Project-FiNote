@@ -12,7 +12,6 @@ function AppLayout({
   activePage,
   user,
   onNavigate,
-  onLogout,
   className = '',
   children,
 }) {
@@ -22,7 +21,6 @@ function AppLayout({
         activePage={activePage}
         user={user}
         onNavigate={onNavigate}
-        onLogout={onLogout}
       />
 
       {children}
