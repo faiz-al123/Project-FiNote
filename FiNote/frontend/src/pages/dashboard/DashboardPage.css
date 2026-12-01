@@ -12,26 +12,36 @@
   font-family: 'Inter', Arial, Helvetica, sans-serif;
 }
 
-/* Header: gambar sapaan */
+/* Header: breadcrumb + sapaan */
 
 .dashboard-header {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
   width: 100%;
-  padding: 24px 32px 8px;
+  padding: 32px 32px 0;
 }
 
-.dashboard-header img {
+.dashboard-breadcrumb-img,
+.dashboard-greeting-img {
   display: block;
-  width: 100%;
-  max-width: 440px;
+  max-width: 100%;
   height: auto;
+}
+
+.dashboard-breadcrumb-img {
+  width: 221px;
+}
+
+.dashboard-greeting-img {
+  width: 522px;
 }
 
 .dashboard-error-message {
   margin: 0 0 20px;
   padding: 12px 16px;
-  border: 1px solid #f1b7b7;
+  border: none;
   border-radius: 8px;
   background: #fff0f0;
   color: #b42318;
@@ -54,7 +64,7 @@
   min-width: 0;
   min-height: 136px;
   padding: 20px 24px;
-  border: 1px solid #333;
+  border: none;
   border-radius: 20px;
   background: #fff;
 }
@@ -473,7 +483,7 @@
   }
 
   .dashboard-header {
-    padding: 20px 20px 4px;
+    padding: 24px 20px 0;
   }
 
   .dashboard-summary {
@@ -495,10 +505,6 @@
 
   .dashboard-header {
     padding: 16px 14px 0;
-  }
-
-  .dashboard-header img {
-    max-width: 320px;
   }
 
   .dashboard-card {

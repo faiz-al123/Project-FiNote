@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import HeaderImg from '../../assets1/dashboardassets/Overlay.png'
+import BreadcrumbImg from '../../assets1/dashboardassets/breadcrumb.png'
+import TitleRowImg from '../../assets1/dashboardassets/title_row .png'
 import ChartTitleImg from '../../assets1/dashboardassets/card_header.png'
 import HighestTitleImg from '../../assets1/dashboardassets/kategori_tertinggi.png'
 
@@ -161,11 +162,13 @@ function DashboardPage({ user, onLogout, onNavigate }) {
       onLogout={onLogout}
     >
       <div className="app-workspace">
+        {/* Header: breadcrumb dan sapaan (gambar dari desain) */}
         <header className="dashboard-header">
-          <img
-            src={HeaderImg}
-            alt="Halo, Sahabat Finote! Pantau uang keluar kamu dengan mudah hari ini"
-          />
+          <img className="dashboard-breadcrumb-img" src={BreadcrumbImg} alt="" />
+
+          <h1 className="sr-only">Halo, Sahabat FiNote!</h1>
+          <p className="sr-only">Pantau uang keluarmu dengan mudah hari ini</p>
+          <img className="dashboard-greeting-img" src={TitleRowImg} alt="" />
         </header>
 
         <main className="dashboard-main">
