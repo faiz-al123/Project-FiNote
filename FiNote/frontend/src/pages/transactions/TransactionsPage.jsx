@@ -63,6 +63,7 @@ const CATEGORY_ASSETS = {
 }
 
 const MAX_NOMINAL_DIGITS = 12
+const MAX_CATATAN = 20 // batas karakter deskripsi (D-04)
 const MIN_LOADING_MS = 400 // skeleton tampil minimal, agar tidak berkedip
 const NOTICE_MS = 4000
 
@@ -422,6 +423,16 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
     clearError('nominal')
   }
 
+  function handleCatatanChange(event) {
+    // Deskripsi singkat: satu baris, maksimal MAX_CATATAN karakter
+    // (teks yang ditempel juga otomatis dipotong)
+    const text = event.target.value
+      .replace(/[\r\n]+/g, ' ')
+      .slice(0, MAX_CATATAN)
+
+    setCatatan(text)
+  }
+
   function handleCategorySelect(categoryId) {
     setKategori(String(categoryId))
     clearError('kategori')
@@ -475,7 +486,7 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
     const payload = {
       kategori_id: Number(selectedCategory.id),
       jumlah: amount,
-      catatan: catatan.trim(),
+      catatan: catatan.trim().slice(0, MAX_CATATAN),
     }
 
     // Jika tanggal kosong, backend menetapkan tanggal hari ini
@@ -695,6 +706,16 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
             <section className="transaction-field">
               <div className="transaction-field-heading">
                 <label htmlFor="transaction-note">Deskripsi</label>
+
+                <span
+                  id="transaction-note-counter"
+                  className={`transaction-counter ${
+                    catatan.length >= MAX_CATATAN ? 'is-full' : ''
+                  }`}
+                  aria-live="polite"
+                >
+                  {catatan.length}/{MAX_CATATAN} karakter
+                </span>
               </div>
 
               <div className="transaction-note">
@@ -706,7 +727,9 @@ function TransactionsPage({ user, onLogout, onNavigate }) {
                   id="transaction-note"
                   placeholder="Contoh: makan siang di warung"
                   value={catatan}
-                  onChange={(event) => setCatatan(event.target.value)}
+                  onChange={handleCatatanChange}
+                  maxLength={MAX_CATATAN}
+                  aria-describedby="transaction-note-counter"
                   rows={3}
                 />
               </div>
