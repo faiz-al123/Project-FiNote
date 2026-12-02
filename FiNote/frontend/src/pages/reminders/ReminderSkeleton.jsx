@@ -23,7 +23,7 @@ export function ReminderTableSkeleton() {
     <>
       {Array.from({ length: JUMLAH_BARIS }, (_, i) => (
         <tr key={i} className="reminder-skeleton-row" aria-hidden="true">
-          <td>
+          <td className="col-date">
             <span className="skeleton reminder-skeleton reminder-skeleton-date" />
           </td>
           <td>

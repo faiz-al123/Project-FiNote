@@ -1,19 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+/* Aset desain: src/assets1/reminderassets */
+import BreadcrumbImg from '../../assets1/reminderassets/Breadcrumb.png'
+import AddButtonImg from '../../assets1/reminderassets/Tambah_pengingat.png'
+import BellRinging from '../../assets1/reminderassets/bell_ringinh.png'
+import EditIconTile from '../../assets1/reminderassets/icon_edit_pengingat.png'
+import CalendarIcon from '../../assets1/reminderassets/calendar.png'
+import RpPrefix from '../../assets1/reminderassets/prefix.png'
+import TrashTile from '../../assets1/reminderassets/Hapus.png'
+import EditSmallIcon from '../../assets1/reminderassets/icon.png'
+import TrashWhiteIcon from '../../assets1/reminderassets/icon_hapus.png'
+import DeleteModalIcon from '../../assets1/reminderassets/hapus_pengingat.png'
+import DoneModalIcon from '../../assets1/reminderassets/tandai_selesai.png'
 
-import DeleteImage from '../../assets/pengingat-assets/Delete.png'
-import ReminderBellImage from '../../assets/pengingat-assets/Bell.png'
+import TileNearest from '../../assets1/reminderassets/terdekat.png'
+import TileTotal from '../../assets1/reminderassets/total_satu_bulan.png'
+import TileDone from '../../assets1/reminderassets/selesai.png'
+import TileMissed from '../../assets1/reminderassets/terlewat.png'
 
-import RedCalendar from '../../assets/pengingat-assets/RedCalender.png'
-import BlueCalendar from '../../assets/pengingat-assets/BlueCalender.png'
-import GreenCalendar from '../../assets/pengingat-assets/GreenCalender.png'
-import OrangeCalendar from '../../assets/pengingat-assets/OrangeCalender.png'
+/* Pil kategori putih (tombol di form) */
+import PillMakanan from '../../assets1/reminderassets/Makanan.png'
+import PillTransportasi from '../../assets1/reminderassets/Transportasi.png'
+import PillBelanja from '../../assets1/reminderassets/Belanja.png'
+import PillTagihan from '../../assets1/reminderassets/Tagihan.png'
+import PillHiburan from '../../assets1/reminderassets/Hiburan.png'
+import PillLainnya from '../../assets1/reminderassets/Lainnya.png'
 
-import BadgeTagihan from '../../assets/pengingat-assets/Tagihan.png'
-import BadgeMakanan from '../../assets/pengingat-assets/Makanan.png'
-import BadgeBelanja from '../../assets/pengingat-assets/Belanja.png'
-import BadgeHiburan from '../../assets/pengingat-assets/Hiburan.png'
-import BadgeTransportasi from '../../assets/pengingat-assets/Tansportasi.png'
+/* Pil kategori biru (kolom tabel) */
+import BadgeMakanan from '../../assets1/reminderassets/makanan_blue.png'
+import BadgeTransportasi from '../../assets1/reminderassets/transportasi_blue.png'
+import BadgeBelanja from '../../assets1/reminderassets/belanja_blue.png'
+import BadgeTagihan from '../../assets1/reminderassets/tagihan_blue.png'
+import BadgeHiburan from '../../assets1/reminderassets/hiburan_blue.png'
+import BadgeLainnya from '../../assets1/reminderassets/lainnya_blue.png'
 
 import {
   getReminders,
@@ -31,6 +50,7 @@ import './RemindersPage.css'
 
 const NOTICE_DURATION = 3500
 const SEARCH_DELAY = 350
+// true = pengingat yang sudah terlewat tidak bisa ditandai selesai (tombol abu-abu)
 const BLOCK_OVERDUE_COMPLETE = true
 
 const MONTH_NAMES = [
@@ -39,49 +59,59 @@ const MONTH_NAMES = [
   'September', 'Oktober', 'November', 'Desember',
 ]
 
-const EMPTY_SUMMARY = {
-  terdekat: 0,
-  total: 0,
-  selesai: 0,
-  terlewat: 0,
-}
-
-const EMPTY_FORM = {
-  deskripsi: '',
-  kategori_id: '',
-  jumlah: '',
-  tanggal: '',
-}
+const EMPTY_SUMMARY = { terdekat: 0, total: 0, selesai: 0, terlewat: 0 }
+const EMPTY_FORM = { deskripsi: '', kategori_id: '', jumlah: '', tanggal: '' }
 
 const FILTERS = [
-  { id: 'semua', label: 'semua' },
-  { id: 'terdekat', label: 'terdekat' },
-  { id: 'terlewat', label: 'terlewat' },
-  { id: 'selesai', label: 'selesai' },
+  { id: 'semua', label: 'Semua' },
+  { id: 'terdekat', label: 'Terdekat' },
+  { id: 'terlewat', label: 'Terlewat' },
+  { id: 'selesai', label: 'Selesai' },
 ]
 
+// Ambang "terdekat" mengikuti backend (reminder.service.js): kurang dari 3 hari
 const SUMMARY_CARDS = [
-  { key: 'terdekat', filter: 'terdekat', tone: 'nearest', icon: RedCalendar, title: 'Terdekat', note: '< 3 hari' },
-  { key: 'total', filter: 'semua', tone: 'total', icon: BlueCalendar, title: 'Total satu bulan', note: 'semua pengingat' },
-  { key: 'selesai', filter: 'selesai', tone: 'completed', icon: GreenCalendar, title: 'Selesai', note: 'sudah ditandai selesai' },
-  { key: 'terlewat', filter: 'terlewat', tone: 'missed', icon: OrangeCalendar, title: 'Terlewat', note: 'belum ditandai selesai' },
+  { key: 'terdekat', filter: 'terdekat', icon: TileNearest, title: 'Terdekat', note: '< 3 hari' },
+  { key: 'total', filter: 'semua', icon: TileTotal, title: 'Total satu bulan', note: 'Semua pengingat' },
+  { key: 'selesai', filter: 'selesai', icon: TileDone, title: 'Selesai', note: 'Sudah ditandai selesai' },
+  { key: 'terlewat', filter: 'terlewat', icon: TileMissed, title: 'Terlewat', note: 'Belum ditandai selesai' },
 ]
 
-const CATEGORY_BADGES = {
-  tagihan: BadgeTagihan,
+// nama kategori (huruf kecil) -> gambar pil dari desain
+const TABLE_BADGES = {
   makanan: BadgeMakanan,
-  belanja: BadgeBelanja,
-  hiburan: BadgeHiburan,
   transportasi: BadgeTransportasi,
+  belanja: BadgeBelanja,
+  tagihan: BadgeTagihan,
+  hiburan: BadgeHiburan,
+  lainnya: BadgeLainnya,
 }
+
+const FORM_PILLS = {
+  makanan: PillMakanan,
+  transportasi: PillTransportasi,
+  belanja: PillBelanja,
+  tagihan: PillTagihan,
+  hiburan: PillHiburan,
+  lainnya: PillLainnya,
+}
+
+// Urutan tombol kategori di form (sesuai desain)
+const CATEGORY_ORDER = ['makanan', 'transportasi', 'belanja', 'tagihan', 'hiburan', 'lainnya']
 
 /* =========================================
    FUNGSI BANTU
 ========================================= */
 
+const keyOf = (name) => String(name || '').trim().toLowerCase()
+
 function getToday() {
   const now = new Date()
-  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
 }
 
 function formatDate(value) {
@@ -91,27 +121,23 @@ function formatDate(value) {
 }
 
 function formatNominal(value) {
-  return new Intl.NumberFormat('id-ID', {
-    maximumFractionDigits: 0,
-  }).format(Number(value) || 0)
+  return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value) || 0)}`
 }
 
-// Fungsi untuk merapikan input nominal (hanya angka)
+// Merapikan input nominal: hanya angka, titik ribuan otomatis
 function formatNumberInput(value) {
   const text = String(value)
-  // Biarkan karakter selain angka tetap terlihat agar validasi dapat mendeteksinya.
+  // Karakter non-angka dibiarkan terlihat agar validasi bisa mendeteksinya.
   if (text && !/^[\d.]+$/.test(text)) return text
   const number = text.replace(/[^\d]/g, '')
   if (!number) return ''
   return new Intl.NumberFormat('id-ID').format(Number(number))
 }
 
-// Fungsi untuk mengambil angka murni dari string berformat (misal "10.000" jadi 10000)
 function parseRawNumber(value) {
   return Number(String(value).replace(/[^\d]/g, ''))
 }
 
-// Mengisi form edit dengan data pengingat yang dipilih
 function buildEditForm(item) {
   return {
     tanggal: String(item.tanggal || '').slice(0, 10),
@@ -136,83 +162,115 @@ function buildMonthOptions() {
 }
 
 function getCategories(result) {
-  const candidates = [result?.data?.categories, result?.data?.kategori, result?.data?.kategoris, result?.categories, result?.kategori, result?.data]
+  const candidates = [
+    result?.data?.categories, result?.data?.kategori, result?.data?.kategoris,
+    result?.categories, result?.kategori, result?.data,
+  ]
   return candidates.find(Array.isArray) || []
 }
 
-function getCategoryId(item) {
-  return item.kategori_id ?? item.category_id ?? item.id
-}
-
-function getCategoryName(item) {
-  return item.nama_kategori ?? item.nama ?? item.name ?? ''
-}
+const getCategoryId = (item) => item.kategori_id ?? item.category_id ?? item.id
+const getCategoryName = (item) => item.nama_kategori ?? item.nama ?? item.name ?? ''
 
 function getEmptyMessage(filter, searching) {
-  if (searching) return 'pengingat tidak ditemukan'
-  if (filter === 'terlewat') return 'tidak ada pengingat yang terlewat'
-  if (filter === 'selesai') return 'belum ada pengingat yang selesai'
-  return 'tidak ada pengingat dalam waktu terdekat'
+  if (searching) return 'Pengingat tidak ditemukan'
+  if (filter === 'terlewat') return 'Tidak ada pengingat yang terlewat'
+  if (filter === 'selesai') return 'Belum ada pengingat yang selesai'
+  if (filter === 'terdekat') return 'Tidak ada pengingat dalam waktu terdekat'
+  return 'Belum ada pengingat pada bulan ini'
 }
 
 /* =========================================
-   IKON
+   IKON (SVG kecil yang tidak ada di aset)
 ========================================= */
 
-const iconProps = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
-
-function BellIcon() { return <svg {...iconProps}><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" /><path d="M10 21h4M5 5 7 3M19 3l2 2" /></svg> }
-function PlusIcon() { return <svg {...iconProps}><path d="M12 4v16M4 12h16" /></svg> }
-function ResetIcon() { return <svg {...iconProps}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg> }
-function EditIcon() { return <svg {...iconProps}><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" /><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 8 15.6l1-4 9.4-9Z" /></svg> }
-function SearchIcon() { return <svg {...iconProps}><circle cx="10.8" cy="10.8" r="7" /><path d="m16 16 5 5" /></svg> }
-function ChevronRight() { return <svg {...iconProps}><path d="m9 18 6-6-6-6" /></svg> }
-function ChevronDown() { return <svg {...iconProps}><path d="m6 9 6 6 6-6" /></svg> }
-function MonthIcon() { return <svg {...iconProps}><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M8 3v4M16 3v4M3.5 10h17" /><path d="M10.3 13.3 12 12.2v5" /></svg> }
-function CheckCircleIcon() { return <svg {...iconProps}><circle cx="12" cy="12" r="9" /><path d="m8 12.3 2.8 2.8L16.2 9.4" /></svg> }
-function CalendarCheckIcon() { return <svg {...iconProps}><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M8 3v4M16 3v4M3.5 10h17" /><path d="m8.8 15 2.2 2.2 4.2-4.2" /></svg> }
-function CloseIcon() { return <svg {...iconProps}><path d="M6 6l12 12M18 6 6 18" /></svg> }
-
-function FormCalendarIcon() {
-  return (
-    <svg {...iconProps}>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-      <path d="M8 3v4M16 3v4M3.5 10h17" />
-      <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
-    </svg>
-  )
+const iconProps = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+  focusable: 'false',
 }
 
+const SearchIcon = () => <svg {...iconProps}><circle cx="10.8" cy="10.8" r="7" /><path d="m16 16 5 5" /></svg>
+const ChevronDown = () => <svg {...iconProps}><path d="m6 9 6 6 6-6" /></svg>
+const CheckIcon = () => <svg {...iconProps} strokeWidth="2.2"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+const ResetIcon = () => <svg {...iconProps}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+const CloseIcon = () => <svg {...iconProps} strokeWidth="2.2"><path d="M6 6l12 12M18 6 6 18" /></svg>
+const ListIcon = () => <svg {...iconProps}><rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M8 8.5h.01M8 12h.01M8 15.5h.01M11.5 8.5h5M11.5 12h5M11.5 15.5h5" /></svg>
+const DocIcon = () => <svg {...iconProps}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+
 /* =========================================
-   BADGE KATEGORI & MODAL
+   BADGE KATEGORI DI TABEL
 ========================================= */
 
 function CategoryBadge({ name }) {
-  const badge = CATEGORY_BADGES[String(name || '').trim().toLowerCase()]
+  const badge = TABLE_BADGES[keyOf(name)]
   if (badge) return <img className="reminder-badge-image" src={badge} alt={name} />
   return <span className="reminder-badge-text">{name || '-'}</span>
 }
 
+/* =========================================
+   MODAL KONFIRMASI (hapus / tandai selesai)
+========================================= */
+
 function ConfirmModal({ variant, title, message, confirmLabel, busy, onCancel, onConfirm }) {
   useEffect(() => {
-    function handleKey(event) { if (event.key === 'Escape' && !busy) onCancel() }
+    function handleKey(event) {
+      if (event.key === 'Escape' && !busy) onCancel()
+    }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
   }, [busy, onCancel])
 
   return (
     <div className="reminder-overlay" onClick={() => { if (!busy) onCancel() }}>
-      <div className="reminder-confirm" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="reminder-modal-close" aria-label="Tutup" onClick={onCancel} disabled={busy}><CloseIcon /></button>
-        <span className={`reminder-confirm-icon ${variant}`}>
-          {variant === 'danger' ? <img src={DeleteImage} alt="" /> : <CalendarCheckIcon />}
-        </span>
-        <h2>{title}</h2>
+      <div
+        className="reminder-confirm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reminder-confirm-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="reminder-modal-close"
+          aria-label="Tutup"
+          onClick={onCancel}
+          disabled={busy}
+        >
+          <CloseIcon />
+        </button>
+
+        <img
+          className="reminder-confirm-icon"
+          src={variant === 'danger' ? DeleteModalIcon : DoneModalIcon}
+          alt=""
+        />
+        <h2 id="reminder-confirm-title">{title}</h2>
         <p>{message}</p>
+
         <div className="reminder-confirm-buttons">
-          <button type="button" className="reminder-btn-cancel" onClick={onCancel} disabled={busy}>Batal</button>
-          <button type="button" className={`reminder-btn-confirm ${variant}`} onClick={onConfirm} disabled={busy}>
-            {busy ? 'Memproses...' : confirmLabel}
+          <button type="button" className="reminder-btn-cancel" onClick={onCancel} disabled={busy}>
+            Batal
+          </button>
+          <button
+            type="button"
+            className={`reminder-btn-confirm ${variant}`}
+            onClick={onConfirm}
+            disabled={busy}
+          >
+            {busy ? (
+              'Memproses...'
+            ) : (
+              <>
+                {variant === 'danger' ? <img src={TrashWhiteIcon} alt="" /> : <CheckIcon />}
+                {confirmLabel}
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -233,7 +291,6 @@ function RemindersPage({ user, onLogout, onNavigate }) {
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [loading, setLoading] = useState(true)
-  // Menandai apakah data pertama sudah selesai dimuat
   const [hasLoaded, setHasLoaded] = useState(false)
   const hasLoadedRef = useRef(false)
   const [error, setError] = useState('')
@@ -245,8 +302,7 @@ function RemindersPage({ user, onLogout, onNavigate }) {
 
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
-  // Pengingat yang sedang diedit (null = form buat pengingat baru)
-  const [editTarget, setEditTarget] = useState(null)
+  const [editTarget, setEditTarget] = useState(null) // null = form buat baru
   const [formError, setFormError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const datePickerRef = useRef(null)
@@ -261,15 +317,14 @@ function RemindersPage({ user, onLogout, onNavigate }) {
     noticeTimer.current = window.setTimeout(() => setNotice(null), NOTICE_DURATION)
   }
 
-  useEffect(() => {
-    return () => window.clearTimeout(noticeTimer.current)
-  }, [])
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search), SEARCH_DELAY)
     return () => window.clearTimeout(timer)
   }, [search])
 
+  /* Kategori untuk tombol di form */
   useEffect(() => {
     let cancelled = false
     async function loadCategories() {
@@ -278,8 +333,9 @@ function RemindersPage({ user, onLogout, onNavigate }) {
         const rows = getCategories(result)
         if (!cancelled) {
           setCategories(
-            rows.map((item) => ({ id: getCategoryId(item), name: getCategoryName(item) }))
-                .filter((item) => item.id != null && item.name)
+            rows
+              .map((item) => ({ id: getCategoryId(item), name: getCategoryName(item) }))
+              .filter((item) => item.id != null && item.name),
           )
         }
       } catch (err) {
@@ -290,6 +346,7 @@ function RemindersPage({ user, onLogout, onNavigate }) {
     return () => { cancelled = true }
   }, [])
 
+  /* Daftar pengingat + ringkasan */
   useEffect(() => {
     let cancelled = false
     async function loadReminders() {
@@ -297,10 +354,9 @@ function RemindersPage({ user, onLogout, onNavigate }) {
       setError('')
       try {
         // Skeleton tampil minimal 500 ms, hanya pada pemuatan pertama
-        // (agar pencarian dan filter berikutnya tidak diperlambat)
         const minimumLoading = hasLoadedRef.current
           ? null
-          : new Promise((r) => setTimeout(r, 500))
+          : new Promise((resolve) => setTimeout(resolve, 500))
 
         const [result] = await Promise.all([
           getReminders({
@@ -332,13 +388,24 @@ function RemindersPage({ user, onLogout, onNavigate }) {
     return () => { cancelled = true }
   }, [activeMonth, activeFilter, debouncedSearch, refreshKey, onLogout])
 
-  const sortedReminders = useMemo(() => {
-    return [...reminders].sort((a, b) => {
-      const overdueDifference = Number(Boolean(a.terlewat)) - Number(Boolean(b.terlewat))
-      if (overdueDifference !== 0) return overdueDifference
+  const sortedReminders = useMemo(() => (
+    [...reminders].sort((a, b) => {
+      const overdue = Number(Boolean(a.terlewat)) - Number(Boolean(b.terlewat))
+      if (overdue !== 0) return overdue
       return String(a.tanggal).localeCompare(String(b.tanggal))
     })
-  }, [reminders])
+  ), [reminders])
+
+  // Tombol kategori form: urut sesuai desain, kategori tak dikenal di akhir
+  const formCategories = useMemo(() => {
+    const rank = (name) => {
+      const i = CATEGORY_ORDER.indexOf(keyOf(name))
+      return i === -1 ? CATEGORY_ORDER.length : i
+    }
+    return [...categories].sort((a, b) => rank(a.name) - rank(b.name))
+  }, [categories])
+
+  /* ---------- Konfirmasi hapus / selesai ---------- */
 
   function closeConfirm() {
     if (!actionBusy) setConfirmTarget(null)
@@ -351,10 +418,10 @@ function RemindersPage({ user, onLogout, onNavigate }) {
     try {
       if (type === 'delete') {
         await deleteReminder(item.pengingat_id)
-        showNotice('baris pengingat yang dipilih berhasil dihapus', 'danger')
+        showNotice('Pengingat berhasil dihapus', 'danger')
       } else {
         await completeReminder(item.pengingat_id)
-        showNotice('pengingat berhasil ditandai selesai', 'success')
+        showNotice('Pengingat berhasil ditandai selesai', 'success')
       }
       setConfirmTarget(null)
       setRefreshKey((key) => key + 1)
@@ -369,6 +436,8 @@ function RemindersPage({ user, onLogout, onNavigate }) {
       setActionBusy(false)
     }
   }
+
+  /* ---------- Form buat / edit ---------- */
 
   function openForm() {
     setEditTarget(null)
@@ -386,12 +455,25 @@ function RemindersPage({ user, onLogout, onNavigate }) {
     setShowForm(true)
   }
 
-  // Reset: form baru dikosongkan, form edit dikembalikan ke data awal
+  // Reset: form baru dikosongkan, form edit kembali ke data awal
   function resetForm() {
     setForm(editTarget ? buildEditForm(editTarget) : EMPTY_FORM)
     setFormError('')
     setFieldErrors({})
   }
+
+  function closeForm() {
+    if (!saving) setShowForm(false)
+  }
+
+  useEffect(() => {
+    if (!showForm) return undefined
+    function handleKey(event) {
+      if (event.key === 'Escape' && !saving) setShowForm(false)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [showForm, saving])
 
   function openDatePicker() {
     const picker = datePickerRef.current
@@ -400,74 +482,55 @@ function RemindersPage({ user, onLogout, onNavigate }) {
     else picker.click()
   }
 
-  function closeForm() {
-    if (!saving) setShowForm(false)
+  function setField(name, value) {
+    setForm((previous) => ({ ...previous, [name]: value }))
+    setFieldErrors((previous) => ({ ...previous, [name]: false }))
+    if (formError) setFormError('')
   }
 
   function handleFormChange(event) {
     const { name, value } = event.target
-    let formattedValue = value
-
-    // Cegah scroll mouse mengubah nominal & format otomatis pakai titik
-    if (name === 'jumlah') {
-      formattedValue = formatNumberInput(value)
-    }
-
-    setForm((previous) => ({
-      ...previous,
-      [name]: formattedValue,
-    }))
-
-    setFieldErrors((previous) => ({ ...previous, [name]: '' }))
-    if (formError) setFormError('')
+    setField(name, name === 'jumlah' ? formatNumberInput(value) : value)
   }
 
-  async function handleAddReminder(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
-    const nextErrors = {
+    const missing = {
       tanggal: !form.tanggal,
       deskripsi: !form.deskripsi.trim(),
       kategori_id: !form.kategori_id,
       jumlah: !String(form.jumlah).trim(),
     }
-
-    const FIELD_LABELS = {
-      tanggal: 'Tanggal',
-      deskripsi: 'Deskripsi',
-      kategori_id: 'Kategori',
-      jumlah: 'Nominal',
-    }
-    const emptyFields = Object.keys(nextErrors).filter((key) => nextErrors[key])
+    const LABELS = { tanggal: 'Tanggal', deskripsi: 'Deskripsi', kategori_id: 'Kategori', jumlah: 'Nominal' }
+    const emptyFields = Object.keys(missing).filter((key) => missing[key])
 
     if (emptyFields.length > 0) {
-      setFieldErrors(nextErrors)
-      // Satu kolom kosong -> sebut nama kolomnya; lebih dari satu -> pesan umum
+      setFieldErrors(missing)
       setFormError(
         emptyFields.length === 1
-          ? `${FIELD_LABELS[emptyFields[0]]} Tidak Boleh Kosong`
-          : 'Kolom Tidak Boleh Kosong',
+          ? `${LABELS[emptyFields[0]]} tidak boleh kosong`
+          : 'Kolom tidak boleh kosong',
       )
       return
     }
 
-    // Validasi dilakukan sebelum mengambil angka murni agar input seperti "gocap"
-    // tidak diam-diam berubah menjadi 0.
+    // Validasi sebelum diubah ke angka murni, agar "gocap" tidak diam-diam jadi 0.
     if (!/^[\d.]+$/.test(String(form.jumlah).trim())) {
-      setFieldErrors({ tanggal: false, deskripsi: false, kategori_id: false, jumlah: true })
+      setFieldErrors({ jumlah: true })
       setFormError('Nominal harus berupa angka')
       return
     }
 
     const rawJumlah = parseRawNumber(form.jumlah)
     if (!Number.isFinite(rawJumlah) || rawJumlah <= 0) {
-      setFieldErrors({ tanggal: false, deskripsi: false, kategori_id: false, jumlah: true })
+      setFieldErrors({ jumlah: true })
       setFormError('Nominal harus lebih dari 0')
       return
     }
 
     if (form.deskripsi.trim().length > 200) {
-      setFieldErrors({ tanggal: false, deskripsi: true, kategori_id: false, jumlah: false })
+      setFieldErrors({ deskripsi: true })
       setFormError('Deskripsi maksimal 200 karakter')
       return
     }
@@ -482,19 +545,18 @@ function RemindersPage({ user, onLogout, onNavigate }) {
       const payload = {
         deskripsi: form.deskripsi.trim(),
         kategori_id: Number(form.kategori_id),
-        jumlah: rawJumlah, // Kirim angka murni, misal 10000
+        jumlah: rawJumlah,
         tanggal: form.tanggal,
       }
 
-      if (isEditing) {
-        await updateReminder(editTarget.pengingat_id, payload)
-      } else {
-        await createReminder(payload)
-      }
+      if (isEditing) await updateReminder(editTarget.pengingat_id, payload)
+      else await createReminder(payload)
 
       setShowForm(false)
       setEditTarget(null)
-      showNotice(isEditing ? 'pengingat berhasil di ubah' : 'Berhasil disimpan', 'success')
+      showNotice(isEditing ? 'Pengingat berhasil diubah' : 'Pengingat berhasil disimpan', 'success')
+
+      // Pindah ke bulan pengingat tersebut supaya langsung terlihat
       const newMonth = form.tanggal.slice(0, 7)
       if (newMonth !== activeMonth) setSelectedMonth(newMonth)
       setActiveFilter('semua')
@@ -511,15 +573,7 @@ function RemindersPage({ user, onLogout, onNavigate }) {
 
   const isSearching = Boolean(debouncedSearch.trim())
   const showEmpty = !error && !loading && sortedReminders.length === 0
-  const showLoadingMessage = !error && loading && sortedReminders.length === 0
-
-  // Form edit menampilkan badge kategori di dalam kolom kategori (sesuai desain)
-  const selectedCategory = categories.find(
-    (category) => String(category.id) === String(form.kategori_id),
-  )
-  const selectedBadge = editTarget && selectedCategory
-    ? CATEGORY_BADGES[String(selectedCategory.name).trim().toLowerCase()]
-    : null
+  const showSkeleton = !error && loading && sortedReminders.length === 0
 
   return (
     <AppLayout
@@ -529,136 +583,170 @@ function RemindersPage({ user, onLogout, onNavigate }) {
       onLogout={onLogout}
       className="reminder-layout"
     >
-
-      {/* AREA KERJA */}
-      <div className="reminder-workspace">
-        <header className="reminder-header">
-          <div className="reminder-header-left">
-            <span className="reminder-header-icon"><BellIcon /></span>
-            <div className="reminder-heading">
-              <h1>Halaman pengingat transaksi</h1>
-              <p>buat pengingat untuk pengeluaranmu kedepan</p>
-            </div>
-          </div>
-          <button className="reminder-add-button" type="button" onClick={openForm} disabled={saving}>
-            <PlusIcon /> tambah pengingat
-          </button>
-        </header>
-
-        {notice && (
-          <div className={`reminder-notice ${notice.type}`} role="status" aria-live="polite">
-            {notice.message}
-          </div>
-        )}
-
+      <div className="app-workspace reminder-workspace">
         <main className="reminder-main">
-          <section className="reminder-content">
-            <div className="reminder-summary">
-              {SUMMARY_CARDS.map((card) => {
-                const count = Number(summary[card.key]) || 0
-                return (
-                  <button key={card.key} type="button" className={`reminder-summary-card ${card.tone}`} onClick={() => setActiveFilter(card.filter)}>
-                    <div className="reminder-summary-body">
-                      <div className="reminder-summary-top">
-                        <img src={card.icon} alt="" />
-                        {hasLoaded ? (
-                          <strong className={count === 0 ? 'zero' : ''}>{count}</strong>
-                        ) : (
-                          <ReminderCountSkeleton />
-                        )}
-                      </div>
-                      <h3>{card.title}</h3>
-                      <p>{card.note}</p>
-                    </div>
-                    <span className="reminder-summary-arrow"><ChevronRight /></span>
-                  </button>
-                )
-              })}
+          {/* HEADER */}
+          <header className="reminder-header">
+            <div className="reminder-breadcrumb">
+              <img src={BreadcrumbImg} alt="" />
+              {/* Area klik di atas ikon rumah + teks "Dashboard" */}
+              <button
+                type="button"
+                className="reminder-breadcrumb-link"
+                aria-label="Kembali ke Dashboard"
+                onClick={() => onNavigate?.('dashboard')}
+              />
             </div>
 
-            <div className="reminder-toolbar">
-              <div className="reminder-toolbar-left">
-                <label className="reminder-search">
-                  <SearchIcon />
-                  <input
-                    type="text"
-                    placeholder="cari pengingat..."
-                    value={search}
-                    maxLength={100}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </label>
-                <label className="reminder-month">
-                  <span className="reminder-month-icon"><MonthIcon /></span>
-                  <select value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)}>
-                    <option value="">Pilih bulan...</option>
-                    {monthOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
-                  <span className="reminder-month-arrow"><ChevronDown /></span>
-                </label>
+            <div className="reminder-title-row">
+              <div className="reminder-title">
+                <img className="reminder-title-icon" src={BellRinging} alt="" />
+                <div>
+                  <h1>Halaman Pengingat Transaksi</h1>
+                  <p>Buat pengingat untuk pengeluaranmu ke depan</p>
+                </div>
               </div>
-              <div className="reminder-filters">
-                {FILTERS.map((filter) => (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    className={activeFilter === filter.id ? 'selected' : ''}
-                    onClick={() => setActiveFilter(filter.id)}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
+
+              <button
+                type="button"
+                className="reminder-add-button"
+                aria-label="Tambah pengingat"
+                onClick={openForm}
+                disabled={saving}
+              >
+                <img src={AddButtonImg} alt="" />
+              </button>
+            </div>
+          </header>
+
+          {notice && (
+            <div className={`reminder-notice ${notice.type}`} role="status" aria-live="polite">
+              {notice.message}
+            </div>
+          )}
+
+          {/* KARTU RINGKASAN */}
+          <section className="reminder-summary" aria-label="Ringkasan pengingat">
+            {SUMMARY_CARDS.map((card) => {
+              const count = Number(summary[card.key]) || 0
+              return (
+                <button
+                  key={card.key}
+                  type="button"
+                  className="reminder-summary-card"
+                  onClick={() => setActiveFilter(card.filter)}
+                >
+                  <img className="reminder-summary-icon" src={card.icon} alt="" />
+                  <span className="reminder-summary-text">
+                    {hasLoaded ? <strong>{count}</strong> : <ReminderCountSkeleton />}
+                    <b>{card.title}</b>
+                    <small>{card.note}</small>
+                  </span>
+                </button>
+              )
+            })}
+          </section>
+
+          {/* TOOLBAR: cari, bulan, filter */}
+          <section className="reminder-toolbar">
+            <div className="reminder-toolbar-left">
+              <label className="reminder-search">
+                <SearchIcon />
+                <input
+                  type="text"
+                  placeholder="Cari pengingat..."
+                  aria-label="Cari pengingat"
+                  value={search}
+                  maxLength={100}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </label>
+
+              <label className="reminder-month">
+                <img src={CalendarIcon} alt="" />
+                <select
+                  aria-label="Pilih bulan"
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                >
+                  <option value="">Pilih bulan...</option>
+                  {monthOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+                <span className="reminder-month-arrow"><ChevronDown /></span>
+              </label>
             </div>
 
-            <div className={`reminder-table-wrapper ${loading && !showLoadingMessage ? 'is-loading' : ''}`}>
+            <div className="reminder-filters" role="group" aria-label="Filter pengingat">
+              {FILTERS.map((filter) => (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={activeFilter === filter.id}
+                  className={activeFilter === filter.id ? 'selected' : ''}
+                  onClick={() => setActiveFilter(filter.id)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* DAFTAR PENGINGAT */}
+          <section className="reminder-list-card">
+            <h2 className="reminder-list-title"><ListIcon /> Daftar Pengingat</h2>
+
+            <div className={`reminder-table-wrapper ${loading && !showSkeleton ? 'is-loading' : ''}`}>
               <table className="reminder-table">
                 <thead>
                   <tr>
-                    <th>Tanggal</th>
-                    <th>Deskripsi</th>
-                    <th>kategori</th>
-                    <th>nominal</th>
-                    <th>aksi</th>
+                    <th className="col-date">Tanggal</th>
+                    <th className="col-desc">Deskripsi</th>
+                    <th className="col-cat">Kategori</th>
+                    <th className="col-amount">Nominal</th>
+                    <th className="col-action">Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {showLoadingMessage && <ReminderTableSkeleton />}
+                  {showSkeleton && <ReminderTableSkeleton />}
+
                   {sortedReminders.map((item) => {
                     const isDone = item.status === 'selesai'
                     const blocked = !isDone && BLOCK_OVERDUE_COMPLETE && Boolean(item.terlewat)
+                    const doneClass = isDone ? 'is-done' : blocked ? 'is-blocked' : ''
+
                     return (
                       <tr key={item.pengingat_id}>
-                        <td>{formatDate(item.tanggal)}</td>
-                        <td className="reminder-description">{item.deskripsi}</td>
-                        <td><CategoryBadge name={item.nama_kategori} /></td>
-                        <td>{formatNominal(item.jumlah)}</td>
-                        <td>
+                        <td className="col-date">{formatDate(item.tanggal)}</td>
+                        <td className="col-desc reminder-description">{item.deskripsi}</td>
+                        <td className="col-cat"><CategoryBadge name={item.nama_kategori} /></td>
+                        <td className="col-amount">{formatNominal(item.jumlah)}</td>
+                        <td className="col-action">
                           <div className="reminder-actions">
                             <button
                               type="button"
-                              className={`reminder-done-button ${isDone ? 'is-done' : ''}`}
+                              className={`reminder-done-button ${doneClass}`}
                               disabled={isDone || blocked}
                               onClick={() => setConfirmTarget({ type: 'complete', item })}
                             >
-                              <CheckCircleIcon /> selesai
+                              <CheckIcon /> Selesai
                             </button>
                             <button
                               type="button"
-                              className="reminder-delete-button"
+                              className="reminder-icon-button"
+                              aria-label="Hapus pengingat"
                               onClick={() => setConfirmTarget({ type: 'delete', item })}
                             >
-                              <img src={DeleteImage} alt="" />
+                              <img src={TrashTile} alt="" />
                             </button>
                             <button
                               type="button"
-                              className="reminder-edit-button"
+                              className="reminder-icon-button reminder-edit-button"
                               aria-label="Ubah pengingat"
                               onClick={() => openEdit(item)}
                             >
-                              <EditIcon />
+                              <img src={EditSmallIcon} alt="" />
                             </button>
                           </div>
                         </td>
@@ -675,53 +763,76 @@ function RemindersPage({ user, onLogout, onNavigate }) {
         </main>
       </div>
 
+      {/* MODAL HAPUS / TANDAI SELESAI */}
       {confirmTarget && (
         <ConfirmModal
           variant={confirmTarget.type === 'delete' ? 'danger' : 'success'}
-          title={confirmTarget.type === 'delete' ? 'Hapus pengingat' : 'Tandai selesai'}
-          message={confirmTarget.type === 'delete' ? 'tindakan menghapus tidak dapat dikembalikan, apakah anda yakin.' : 'apakah anda yakin telah selesai melakukan pengeluaran tersebut'}
-          confirmLabel={confirmTarget.type === 'delete' ? 'Hapus' : 'selesai'}
+          title={confirmTarget.type === 'delete' ? 'Hapus Pengingat' : 'Tandai Selesai'}
+          message={
+            confirmTarget.type === 'delete'
+              ? 'Tindakan menghapus tidak dapat dikembalikan. Apakah kamu yakin?'
+              : 'Apakah kamu yakin sudah menyelesaikan pengeluaran ini?'
+          }
+          confirmLabel={confirmTarget.type === 'delete' ? 'Hapus' : 'Selesai'}
           busy={actionBusy}
           onCancel={closeConfirm}
           onConfirm={handleConfirm}
         />
       )}
 
+      {/* MODAL FORM BUAT / EDIT */}
       {showForm && (
-        <div className="reminder-overlay reminder-form-overlay" onClick={closeForm}>
-          <div className={`reminder-modal reminder-create-modal ${editTarget ? 'reminder-edit-modal' : ''}`} onClick={(e) => e.stopPropagation()}>
-            <div className="reminder-create-header">
-              <div className="reminder-create-heading">
-                <span className="reminder-create-icon">
-                  {editTarget ? <EditIcon /> : <img src={ReminderBellImage} alt="" />}
-                </span>
-                <div>
-                  <h2>{editTarget ? 'Edit pengingat' : 'Buat pengingat baru'}</h2>
-                  <p>{editTarget ? 'edit form untuk ubah pengingat' : 'lengkapi form untuk pengingat'}</p>
-                </div>
+        <div className="reminder-overlay" onClick={closeForm}>
+          <div
+            className="reminder-form-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reminder-form-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="reminder-form-header">
+              <img
+                className="reminder-form-icon"
+                src={editTarget ? EditIconTile : BellRinging}
+                alt=""
+              />
+              <div className="reminder-form-heading">
+                <h2 id="reminder-form-title">
+                  {editTarget ? 'Edit Pengingat' : 'Buat Pengingat Baru'}
+                </h2>
+                <p>{editTarget ? 'Ubah data pengingat' : 'Isi detail pengeluaran yang ingin kamu ingat'}</p>
               </div>
-              <button type="button" className="reminder-create-close" onClick={closeForm} disabled={saving}>
+              <button
+                type="button"
+                className="reminder-modal-close is-inline"
+                aria-label="Tutup"
+                onClick={closeForm}
+                disabled={saving}
+              >
                 <CloseIcon />
               </button>
             </div>
 
-            <div className="reminder-create-divider" />
-
-            <form className="reminder-create-form" onSubmit={handleAddReminder}>
-              <label className="reminder-create-field">
-                <span>tanggal<span className="required-mark">*</span></span>
-                <div className={`reminder-date-input-wrapper ${fieldErrors.tanggal ? 'is-invalid' : ''}`} onClick={openDatePicker}>
+            <form className="reminder-form" onSubmit={handleSubmit} noValidate>
+              {/* Tanggal */}
+              <div className="reminder-field">
+                <div className="reminder-field-label">
+                  <label htmlFor="reminder-date-display">Tanggal Pengingat</label>
+                  <span>*Wajib diisi</span>
+                </div>
+                <div
+                  className={`reminder-input-box ${fieldErrors.tanggal ? 'is-invalid' : ''}`}
+                  onClick={openDatePicker}
+                >
+                  <img src={CalendarIcon} alt="" />
                   <input
+                    id="reminder-date-display"
                     type="text"
                     className="reminder-date-display"
                     value={form.tanggal ? formatDate(form.tanggal) : ''}
                     placeholder="dd/mm/yyyy"
                     readOnly
-                    aria-label="tanggal"
                   />
-                  <button type="button" className="reminder-date-icon" onClick={(event) => { event.preventDefault(); event.stopPropagation(); openDatePicker() }} aria-label="Pilih tanggal">
-                    <FormCalendarIcon />
-                  </button>
                   <input
                     ref={datePickerRef}
                     name="tanggal"
@@ -733,39 +844,69 @@ function RemindersPage({ user, onLogout, onNavigate }) {
                     aria-hidden="true"
                   />
                 </div>
-              </label>
+              </div>
 
-              <label className="reminder-create-field">
-                <span>Deskripsi<span className="required-mark">*</span></span>
-                <input
-                  className={fieldErrors.deskripsi ? 'is-invalid' : ''}
-                  name="deskripsi"
-                  type="text"
-                  maxLength={200}
-                  placeholder="nama pengeluaran"
-                  value={form.deskripsi}
-                  onChange={handleFormChange}
-                />
-              </label>
-
-              <label className="reminder-create-field">
-                <span>Kategori<span className="required-mark">*</span></span>
-                <select className={`${fieldErrors.kategori_id ? 'is-invalid' : ''} ${selectedBadge ? 'has-badge' : ''}`} name="kategori_id" value={form.kategori_id} onChange={handleFormChange}>
-                  <option value="">Pilih kategori</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>{category.name}</option>
-                  ))}
-                </select>
-                {selectedBadge && (
-                  <img className="reminder-select-badge" src={selectedBadge} alt="" aria-hidden="true" />
-                )}
-              </label>
-
-              <label className="reminder-create-field">
-                <span>Nominal<span className="required-mark">*</span></span>
-                <div className={`reminder-nominal-input ${fieldErrors.jumlah ? 'is-invalid' : ''}`}>
-                  <span>Rp</span>
+              {/* Deskripsi */}
+              <div className="reminder-field">
+                <div className="reminder-field-label">
+                  <label htmlFor="reminder-desc">Deskripsi</label>
+                  <span>*Wajib diisi</span>
+                </div>
+                <div className={`reminder-input-box ${fieldErrors.deskripsi ? 'is-invalid' : ''}`}>
+                  <span className="reminder-input-icon"><DocIcon /></span>
                   <input
+                    id="reminder-desc"
+                    name="deskripsi"
+                    type="text"
+                    maxLength={200}
+                    placeholder="Contoh: tagihan listrik bulan ini"
+                    value={form.deskripsi}
+                    onChange={handleFormChange}
+                  />
+                </div>
+              </div>
+
+              {/* Kategori */}
+              <div className="reminder-field">
+                <div className="reminder-field-label">
+                  <span className="reminder-label-text" id="reminder-cat-label">Kategori</span>
+                  <span>*Wajib dipilih</span>
+                </div>
+                <div
+                  className={`reminder-category-grid ${fieldErrors.kategori_id ? 'is-invalid' : ''}`}
+                  role="radiogroup"
+                  aria-labelledby="reminder-cat-label"
+                >
+                  {formCategories.map((category) => {
+                    const pill = FORM_PILLS[keyOf(category.name)]
+                    const selected = String(category.id) === String(form.kategori_id)
+                    return (
+                      <button
+                        key={category.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        aria-label={category.name}
+                        className={`reminder-category-option ${selected ? 'is-selected' : ''}`}
+                        onClick={() => setField('kategori_id', String(category.id))}
+                      >
+                        {pill ? <img src={pill} alt="" /> : <span>{category.name}</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Nominal */}
+              <div className="reminder-field">
+                <div className="reminder-field-label">
+                  <label htmlFor="reminder-amount">Nominal</label>
+                  <span>*Wajib diisi</span>
+                </div>
+                <div className={`reminder-nominal-box ${fieldErrors.jumlah ? 'is-invalid' : ''}`}>
+                  <img src={RpPrefix} alt="Rp" />
+                  <input
+                    id="reminder-amount"
                     name="jumlah"
                     type="text"
                     inputMode="numeric"
@@ -774,18 +915,23 @@ function RemindersPage({ user, onLogout, onNavigate }) {
                     onChange={handleFormChange}
                   />
                 </div>
-              </label>
+              </div>
 
               {formError && (
-                <p className="reminder-form-error" role="alert">
-                  {formError}
-                </p>
+                <p className="reminder-form-error" role="alert">{formError}</p>
               )}
 
-              <div className="reminder-create-buttons">
-                <button type="button" className="reminder-create-cancel" onClick={resetForm} disabled={saving}><ResetIcon /> Reset</button>
-                <button type="submit" className="reminder-create-save" disabled={saving}>
-                  {saving ? 'Menyimpan...' : 'Simpan'}
+              <div className="reminder-form-buttons">
+                <button type="submit" className="reminder-form-save" disabled={saving}>
+                  {saving ? 'Menyimpan...' : (
+                    <>
+                      <CheckIcon />
+                      {editTarget ? 'Simpan Perubahan' : 'Simpan Pengingat'}
+                    </>
+                  )}
+                </button>
+                <button type="button" className="reminder-form-reset" onClick={resetForm} disabled={saving}>
+                  <ResetIcon /> Reset
                 </button>
               </div>
             </form>

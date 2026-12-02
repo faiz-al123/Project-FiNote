@@ -1,112 +1,155 @@
 /* =========================================
-   FINOTE - HALAMAN PENGINGAT
-   Mengikuti desain UI/UX (UI_07 skenario 1-7)
+   FINOTE - HALAMAN PENGINGAT (redesign UI/UX)
+   Isi halaman saja (di sebelah kanan sidebar).
+   Sidebar : components/layout/Sidebar.css (tidak diubah)
+   Kerangka: components/layout/Layout.css  (tidak diubah)
+   Aset    : src/assets1/reminderassets
 ========================================= */
 
-.reminder-layout {
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: #f0f3ff;
-  font-family: 'Inter', 'Segoe UI', Arial, Helvetica, sans-serif;
-}
+/* Font Inter (sama dengan gambar aset). Boleh dipindah ke index.html. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-.reminder-layout button,
-.reminder-layout input,
-.reminder-layout select {
-  font-family: inherit;
+.reminder-layout {
+  background: #eef3ff;
+
+  /* Variabel warna dipasang di sini (bukan di workspace) supaya
+     juga dipakai modal yang berada di luar workspace. */
+  --r-ink: #0f1d40;
+  --r-muted: #62718f;
+  --r-faint: #9aa6bf;
+  --r-blue: #3b82f6;
+  --r-line: #cfe0ff;
+  --r-soft: #e8efff;
+  --r-red: #b91c1c;
+  --r-green: #0f6b4a;
 }
 
 .reminder-workspace {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
   min-width: 0;
-  background: #f0f3ff;
+  background: #eef3ff;
+  color: #0f1d40;
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
 }
 
-/* =========================================
-   HEADER
-========================================= */
+.reminder-workspace button,
+.reminder-workspace input,
+.reminder-workspace select {
+  font-family: inherit;
+}
+
+.reminder-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 24px 24px;
+}
+
+.reminder-main h1,
+.reminder-main h2,
+.reminder-main p {
+  margin: 0;
+}
+
+/* ---------- Header ---------- */
 
 .reminder-header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 2px;
+}
+
+.reminder-breadcrumb {
+  position: relative;
+  width: 246px;
+  max-width: 100%;
+  height: 42px;
+}
+
+.reminder-breadcrumb img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.reminder-breadcrumb-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reminder-breadcrumb-link:focus-visible,
+.reminder-add-button:focus-visible {
+  outline: 2px solid var(--r-blue);
+  outline-offset: 2px;
+}
+
+.reminder-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 110px;
-  padding: 16px 5.5% 16px 62px;
-  background: #f0f3ff;
 }
 
-.reminder-header-left {
+.reminder-title {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 22px;
   min-width: 0;
 }
 
-.reminder-header-icon {
-  display: flex;
-  flex: 0 0 auto;
-  align-self: flex-start;
+.reminder-title-icon {
+  flex: 0 0 80px;
+  width: 80px;
+  height: 80px;
+}
+
+.reminder-title h1 {
+  font-size: 40px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--r-ink);
+}
+
+.reminder-title p {
   margin-top: 6px;
-  color: #111;
+  font-size: 18px;
+  color: var(--r-muted);
 }
 
-.reminder-header-icon svg {
-  width: 28px;
-  height: 28px;
-}
-
-.reminder-heading h1 {
-  margin: 0;
-  color: #000;
-  font-size: clamp(22px, 1.9vw, 29px);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.reminder-heading p {
-  margin: 4px 0 0;
-  color: #111;
-  font-size: 15px;
-}
-
-/* Tombol "tambah pengingat" */
-
+/* Tombol berupa gambar desain (242 x 52) */
 .reminder-add-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  gap: 10px;
-  height: 55px;
-  padding: 0 22px;
-  border: 1px solid #222;
-  border-radius: 9px;
-  background: #b8cdf6;
-  color: #111;
-  font-size: 16px;
-  font-weight: 700;
-  white-space: nowrap;
+  flex: 0 0 auto;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.reminder-add-button svg {
-  width: 26px;
-  height: 26px;
+.reminder-add-button img {
+  display: block;
+  width: 242px;
+  height: 52px;
 }
 
 .reminder-add-button:hover:not(:disabled) {
-  background: #a5c0f2;
+  filter: brightness(1.06);
   transform: translateY(-1px);
-}
-
-.reminder-add-button:focus-visible {
-  outline: 2px solid #347cf6;
-  outline-offset: 3px;
 }
 
 .reminder-add-button:disabled {
@@ -114,432 +157,312 @@
   cursor: not-allowed;
 }
 
-/* =========================================
-   NOTIFIKASI
-========================================= */
+/* ---------- Notifikasi ---------- */
 
 .reminder-notice {
-  position: absolute;
-  top: 112px;
+  position: fixed;
+  top: 24px;
   left: 50%;
-  z-index: 20;
-  max-width: calc(100% - 30px);
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 700;
-  text-align: center;
+  z-index: 60;
+  max-width: calc(100vw - 32px);
+  padding: 14px 24px;
+  border-radius: 14px;
   transform: translateX(-50%);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  animation: reminder-notice-in 0.25s ease-out;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(15, 29, 64, 0.18);
+  animation: reminder-notice-in 0.25s ease;
 }
 
-.reminder-notice.danger {
-  background: #ffc9c9;
-  color: #ee0000;
-}
-
-.reminder-notice.success {
-  background: #dfffcc;
-  color: #0b8605;
-}
+.reminder-notice.success { background: #d8f3e5; color: var(--r-green); border: 1.5px solid #9bd8b9; }
+.reminder-notice.danger  { background: #fde2e2; color: var(--r-red);   border: 1.5px solid #f4b4b4; }
 
 @keyframes reminder-notice-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
 }
 
-/* =========================================
-   AREA KONTEN
-========================================= */
-
-.reminder-main {
-  flex: 1;
-  min-width: 0;
-  padding: 58px 3.5% 48px;
-}
-
-.reminder-content {
-  width: 100%;
-  padding: 68px 4% 78px;
-  border-radius: 16px;
-  background: #fff;
-}
-
-/* =========================================
-   KARTU RINGKASAN
-========================================= */
+/* ---------- Kartu ringkasan ---------- */
 
 .reminder-summary {
-  display: flex;
-  gap: 34px;
-  margin-bottom: 36px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.reminder-summary::-webkit-scrollbar {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .reminder-summary-card {
   display: flex;
-  flex: 1 1 0;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 200px;
-  height: 122px;
-  padding: 12px 18px 12px 30px;
-  border: 1px solid;
-  border-radius: 16px;
-  color: #111;
+  gap: 18px;
+  min-width: 0;
+  height: 128px;
+  padding: 0 24px;
+  border: 1.5px solid #c9d3e6;
+  border-radius: 20px;
+  background: #fff;
   text-align: left;
+  color: var(--r-ink);
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 6px 18px rgba(36, 69, 140, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .reminder-summary-card:hover {
+  border-color: var(--r-blue);
+  box-shadow: 0 10px 24px rgba(36, 69, 140, 0.12);
   transform: translateY(-2px);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
 }
 
 .reminder-summary-card:focus-visible {
-  outline: 2px solid #347cf6;
+  outline: 2px solid var(--r-blue);
   outline-offset: 2px;
 }
 
-.reminder-summary-card.nearest {
-  border-color: #e3a9a9;
-  background: #fdeded;
+.reminder-summary-icon {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
 }
 
-.reminder-summary-card.total {
-  border-color: #9cc3ec;
-  background: #eef7fe;
-}
-
-.reminder-summary-card.completed {
-  border-color: #93d894;
-  background: #f0fcec;
-}
-
-.reminder-summary-card.missed {
-  border-color: #e9b98a;
-  background: #fff6ee;
-}
-
-.reminder-summary-body {
-  flex: 1 1 auto;
+.reminder-summary-text {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-.reminder-summary-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 8px;
-}
-
-.reminder-summary-top img {
-  display: block;
-  flex-shrink: 0;
-  width: 36px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.reminder-summary-top strong {
-  color: #111;
-  font-size: 28px;
+.reminder-summary-text strong {
+  font-size: 32px;
+  line-height: 1.1;
   font-weight: 700;
-  line-height: 1;
 }
 
-.reminder-summary-top strong.zero {
-  color: #8a8a8a;
+.reminder-summary-text b {
+  margin-top: 6px;
+  font-size: 16px;
   font-weight: 600;
 }
 
-.reminder-summary-card h3 {
-  margin: 0 0 6px;
-  color: #111;
-  font-size: 16px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.reminder-summary-text small {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--r-muted);
 }
 
-.reminder-summary-card p {
-  margin: 0;
-  color: #999;
-  font-size: 15px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.reminder-summary-arrow {
-  display: flex;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  color: #111;
-}
-
-.reminder-summary-arrow svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* =========================================
-   TOOLBAR: cari, bulan, filter
-========================================= */
+/* ---------- Toolbar ---------- */
 
 .reminder-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 28px;
-  padding: 0 14px;
+  padding: 20px 28px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(36, 69, 140, 0.06);
 }
 
 .reminder-toolbar-left {
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  gap: 40px;
+  flex-wrap: wrap;
+  gap: 16px;
   min-width: 0;
 }
 
 .reminder-search,
 .reminder-month {
+  position: relative;
   display: flex;
-  flex: 1 1 0;
   align-items: center;
-  gap: 10px;
-  min-width: 160px;
-  max-width: 275px;
-  height: 49px;
-  padding: 0 14px;
-  border: 1px solid #111;
-  border-radius: 14px;
+  height: 52px;
+  border: 2px solid var(--r-line);
+  border-radius: 12px;
   background: #fff;
-  color: #111;
-}
-
-.reminder-search svg {
-  display: block;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-}
-
-.reminder-search input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #111;
-  font-size: 15px;
-}
-
-.reminder-search input::placeholder {
-  color: #333;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .reminder-search:focus-within,
 .reminder-month:focus-within {
-  border-color: #347cf6;
-  box-shadow: 0 0 0 2px rgba(52, 124, 246, 0.18);
+  border-color: var(--r-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
-.reminder-month {
-  position: relative;
-  cursor: pointer;
+.reminder-search { width: 340px; max-width: 100%; padding: 0 16px; gap: 12px; color: var(--r-muted); }
+.reminder-search svg { flex: 0 0 22px; width: 22px; height: 22px; }
+
+.reminder-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 16px;
+  color: var(--r-ink);
 }
 
-.reminder-month-icon,
-.reminder-month-arrow {
-  display: flex;
-  flex-shrink: 0;
-}
+.reminder-search input::placeholder { color: var(--r-muted); }
 
-.reminder-month-icon svg,
-.reminder-month-arrow svg {
+.reminder-month { width: 250px; max-width: 100%; }
+
+.reminder-month > img {
+  position: absolute;
+  left: 16px;
   width: 22px;
   height: 22px;
-}
-
-.reminder-month-arrow {
   pointer-events: none;
 }
 
 .reminder-month select {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   height: 100%;
-  padding: 0;
-  border: none;
-  outline: none;
-  appearance: none;
+  padding: 0 44px 0 50px;
+  border: 0;
+  outline: 0;
+  border-radius: 12px;
   background: transparent;
-  color: #111;
-  font-size: 15px;
+  font-size: 16px;
+  color: var(--r-ink);
+  appearance: none;
   cursor: pointer;
 }
+
+.reminder-month-arrow {
+  position: absolute;
+  right: 14px;
+  display: flex;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  color: var(--r-ink);
+}
+
+.reminder-month-arrow svg { width: 100%; height: 100%; }
 
 .reminder-filters {
   display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .reminder-filters button {
-  height: 49px;
-  padding: 0 24px;
-  border: 1px solid #333;
-  border-radius: 14px;
+  height: 46px;
+  min-width: 100px;
+  padding: 0 22px;
+  border: 2px solid var(--r-line);
+  border-radius: 12px;
   background: #fff;
-  color: #7a7a7a;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--r-ink);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, transform 0.15s;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.reminder-filters button:hover:not(.selected) {
-  background: #eef2ff;
-  transform: translateY(-1px);
-}
+.reminder-filters button:hover { border-color: var(--r-blue); }
 
 .reminder-filters button.selected {
-  background: #b8cdf6;
-  color: #111;
+  border-color: var(--r-blue);
+  background: var(--r-blue);
+  color: #fff;
 }
 
 .reminder-filters button:focus-visible {
-  outline: 2px solid #347cf6;
+  outline: 2px solid var(--r-ink);
   outline-offset: 2px;
 }
 
-/* =========================================
-   TABEL
-========================================= */
+/* ---------- Daftar pengingat ---------- */
+
+.reminder-list-card {
+  padding: 28px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(36, 69, 140, 0.06);
+}
+
+.reminder-list-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px !important;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.reminder-list-title svg {
+  width: 26px;
+  height: 26px;
+  color: var(--r-blue);
+}
 
 .reminder-table-wrapper {
   position: relative;
-  width: 100%;
-  min-height: 445px;
   overflow-x: auto;
-  overflow-y: hidden;
-  border: 1px solid #111;
-  border-radius: 8px;
-  background: #edf3f3;
-  transition: opacity 0.2s;
+  border: 2px solid var(--r-line);
+  border-radius: 18px;
+  transition: opacity 0.15s ease;
 }
 
-.reminder-table-wrapper.is-loading {
-  opacity: 0.6;
-}
+.reminder-table-wrapper.is-loading { opacity: 0.55; }
 
 .reminder-table {
   width: 100%;
-  min-width: 880px;
+  min-width: 920px;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
-.reminder-table th:nth-child(1),
-.reminder-table td:nth-child(1) { width: 13%; }
-
-.reminder-table th:nth-child(2),
-.reminder-table td:nth-child(2) { width: 28%; }
-
-.reminder-table th:nth-child(3),
-.reminder-table td:nth-child(3) { width: 17%; }
-
-.reminder-table th:nth-child(4),
-.reminder-table td:nth-child(4) { width: 16%; }
-
-.reminder-table th:nth-child(5),
-.reminder-table td:nth-child(5) { width: 26%; }
-
-.reminder-table thead tr {
-  background: #c6dafa;
-}
-
 .reminder-table th {
-  height: 47px;
-  padding: 8px 10px;
-  border-bottom: 1px solid #111;
-  color: #111;
-  font-size: 19px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.reminder-table tbody tr {
-  background: #e9effc;
-}
-
-.reminder-table tbody tr:hover {
-  background: #dfe8fb;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--r-soft);
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .reminder-table td {
-  height: 47px;
-  padding: 6px 10px;
-  border-bottom: 1px solid #111;
-  color: #111;
+  height: 84px;
+  padding: 0 16px;
+  border-top: 1.5px solid #dbe5fb;
   font-size: 16px;
-  text-align: center;
-  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.reminder-table tbody tr:first-child td { border-top: 0; }
+
+.reminder-table .col-date   { width: 150px; padding-left: 28px; }
+.reminder-table .col-cat    { width: 210px; }
+.reminder-table .col-amount { width: 170px; }
+.reminder-table .col-action { width: 240px; }
+.reminder-table th.col-action { text-align: center; }
+
+.reminder-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .reminder-badge-image {
-  display: inline-block;
-  width: 141px;
-  max-width: 100%;
-  height: auto;
-  vertical-align: middle;
-  object-fit: contain;
+  display: block;
+  width: 170px;
+  height: 36px;
 }
 
 .reminder-badge-text {
   display: inline-block;
-  max-width: 100%;
-  padding: 4px 14px;
-  border: 1px solid #333;
+  padding: 7px 14px;
   border-radius: 8px;
-  background: #f0f3ff;
-  color: #111;
-  font-size: 13px;
-  font-weight: 700;
+  background: var(--r-soft);
+  font-weight: 600;
 }
-
-/* =========================================
-   TOMBOL AKSI
-========================================= */
 
 .reminder-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .reminder-done-button {
@@ -547,499 +470,284 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 130px;
-  height: 31px;
-  padding: 0 8px;
-  border: 1px solid #111;
-  border-radius: 7px;
+  width: 110px;
+  height: 40px;
+  border: 1.5px solid var(--r-green);
+  border-radius: 8px;
   background: #fff;
-  color: #111;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--r-green);
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.15s ease;
 }
 
-.reminder-done-button svg {
-  flex-shrink: 0;
-  width: 21px;
-  height: 21px;
-}
+.reminder-done-button svg { width: 18px; height: 18px; }
+.reminder-done-button:hover:not(:disabled) { background: #e6f6ee; }
 
-.reminder-done-button:hover:not(:disabled) {
-  background: #e6ebff;
-}
-
-.reminder-done-button:disabled {
-  border-color: #b5b9c2;
-  background: #eef1f5;
-  color: #9a9fa8;
-  cursor: not-allowed;
-}
-
-.reminder-done-button.is-done:disabled {
-  border-color: #1f9d3a;
-  background: #def5e3;
-  color: #0b6b22;
+.reminder-done-button.is-done {
+  border-color: #a6dcc2;
+  background: #bfe8d4;
   cursor: default;
 }
 
-.reminder-delete-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+.reminder-done-button.is-blocked {
+  border-color: #9aa3b2;
+  color: #7a8394;
+  cursor: not-allowed;
+}
+
+.reminder-icon-button {
+  display: block;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: none;
-  border-radius: 6px;
+  border: 0;
+  border-radius: 10px;
   background: transparent;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.reminder-delete-button img {
-  display: block;
-  width: 27px;
-  height: 27px;
-  object-fit: contain;
-}
+.reminder-icon-button img { display: block; width: 40px; height: 40px; }
+.reminder-icon-button:hover { transform: translateY(-1px); filter: brightness(0.96); }
 
-.reminder-delete-button:hover {
-  background: #ffdcdc;
-}
-
-.reminder-done-button:focus-visible,
-.reminder-delete-button:focus-visible {
-  outline: 2px solid #347cf6;
-  outline-offset: 2px;
-}
-
-/* Tombol edit (ikon pensil) */
+/* Aset icon.png hanya ikon 20px: tile biru muda dibuat di CSS */
 .reminder-edit-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: #111;
-  cursor: pointer;
-  transition: background 0.2s;
+  background: var(--r-soft);
 }
 
-.reminder-edit-button svg {
-  width: 26px;
-  height: 26px;
-}
+.reminder-edit-button img { width: 20px; height: 20px; }
 
-.reminder-edit-button:hover {
-  background: #dbe6fb;
-}
-
-.reminder-edit-button:focus-visible {
-  outline: 2px solid #347cf6;
+.reminder-done-button:focus-visible,
+.reminder-icon-button:focus-visible {
+  outline: 2px solid var(--r-blue);
   outline-offset: 2px;
 }
 
-/* =========================================
-   PESAN KOSONG / ERROR / MEMUAT
-========================================= */
-
 .reminder-empty {
-  position: absolute;
-  top: 48px;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  color: #7b7b7b;
-  font-size: 19px;
-  font-weight: 700;
+  padding: 48px 16px;
+  border-top: 1.5px solid #dbe5fb;
   text-align: center;
-  pointer-events: none;
+  font-size: 16px;
+  color: var(--r-muted);
 }
 
-.reminder-empty.error {
-  color: #d32f2f;
-}
+.reminder-empty.error { color: var(--r-red); }
 
-/* =========================================
-   OVERLAY MODAL (latar blur)
-========================================= */
+/* ---------- Overlay & modal ---------- */
 
 .reminder-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(225, 229, 240, 0.45);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(70, 84, 130, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  color: #0f1d40;
 }
 
-/* =========================================
-   MODAL KONFIRMASI (hapus / selesai)
-========================================= */
+.reminder-overlay h2,
+.reminder-overlay p { margin: 0; }
+
+.reminder-overlay button,
+.reminder-overlay input { font-family: inherit; }
+
+.reminder-modal-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--r-line);
+  border-radius: 10px;
+  background: #fff;
+  color: #0f1d40;
+  cursor: pointer;
+}
+
+.reminder-modal-close svg { width: 18px; height: 18px; }
+.reminder-modal-close:hover:not(:disabled) { background: var(--r-soft); }
+.reminder-modal-close:focus-visible { outline: 2px solid var(--r-blue); outline-offset: 2px; }
+
+/* Konfirmasi (hapus / selesai) */
 
 .reminder-confirm {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  max-width: 404px;
-  padding: 40px 28px 28px;
-  border: 1px solid #c9d1dc;
-  border-radius: 16px;
+  width: 440px;
+  max-width: 100%;
+  padding: 40px 32px 32px;
+  border-radius: 28px;
   background: #fff;
   text-align: center;
-  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 24px 60px rgba(15, 29, 64, 0.25);
 }
 
-.reminder-modal-close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #111;
-  cursor: pointer;
-}
-
-.reminder-modal-close svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 2;
-}
-
-.reminder-confirm-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100px;
-  height: 100px;
-  margin-bottom: 20px;
-  border-radius: 50%;
-}
-
-.reminder-confirm-icon img {
-  display: block;
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-}
-
-.reminder-confirm-icon svg {
-  width: 52px;
-  height: 52px;
-  stroke-width: 1.5;
-}
-
-.reminder-confirm-icon.danger {
-  background: #ffc9c9;
-  color: #f21b1b;
-}
-
-.reminder-confirm-icon.success {
-  background: #dcffcd;
-  color: #10dc10;
-}
+.reminder-confirm-icon { width: 88px; height: 88px; }
 
 .reminder-confirm h2 {
-  margin: 0 0 24px;
-  color: #444;
-  font-size: 27px;
-  font-weight: 600;
+  margin-top: 20px;
+  font-size: 26px;
+  font-weight: 700;
 }
 
 .reminder-confirm p {
-  max-width: 330px;
-  margin: 0 0 28px;
-  color: #7d7d7d;
-  font-size: 15px;
+  margin-top: 10px;
+  max-width: 360px;
+  font-size: 16px;
   line-height: 1.5;
+  color: var(--r-muted);
 }
 
 .reminder-confirm-buttons {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
   width: 100%;
+  margin-top: 24px;
 }
 
-.reminder-confirm-buttons button {
-  flex: 1;
-  height: 56px;
-  border: 3px solid #111;
-  border-radius: 14px;
-  font-size: 19px;
-  font-weight: 700;
+.reminder-btn-cancel,
+.reminder-btn-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
-  transition: filter 0.2s;
-}
-
-.reminder-confirm-buttons button:hover:not(:disabled) {
-  filter: brightness(0.94);
-}
-
-.reminder-confirm-buttons button:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
+  transition: filter 0.15s ease;
 }
 
 .reminder-btn-cancel {
+  border: 2px solid #0f1d40;
   background: #fff;
-  color: #777;
+  color: #0f1d40;
 }
 
-.reminder-btn-confirm.danger {
-  background: #ff0000;
-  color: #fff;
-}
+.reminder-btn-confirm { border: 0; color: #fff; }
+.reminder-btn-confirm.danger  { background: var(--r-red); }
+.reminder-btn-confirm.success { background: var(--r-green); }
+.reminder-btn-confirm img { width: 20px; height: 20px; }
+.reminder-btn-confirm svg { width: 20px; height: 20px; }
+.reminder-btn-confirm:hover:not(:disabled) { filter: brightness(1.08); }
+.reminder-btn-cancel:hover:not(:disabled) { background: var(--r-soft); }
 
-.reminder-btn-confirm.success {
-  background: #0be80b;
-  color: #fff;
-}
+.reminder-btn-cancel:disabled,
+.reminder-btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* =========================================
-   MODAL BUAT PENGINGAT BARU
-========================================= */
-.reminder-form-overlay {
-  padding: 24px;
-  background: rgba(225, 229, 240, 0.48);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-}
-.reminder-create-modal {
-  width: min(100%, 630px);
-  max-width: 630px;
-  max-height: calc(100vh - 48px);
-  padding: 27px 27px 55px;
-  overflow-y: auto;
-  border: 1.5px solid #777;
-  border-radius: 16px;
+/* Form buat / edit */
+
+.reminder-form-modal {
+  width: 640px;
+  max-width: 100%;
+  margin: auto;
+  padding: 32px;
+  border-radius: 28px;
   background: #fff;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-}
-.reminder-create-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-  min-height: 72px;
-}
-.reminder-create-heading {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  min-width: 0;
-}
-.reminder-create-icon {
-  display: flex;
-  flex: 0 0 72px;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 9px;
-  background: #4787f7;
-}
-.reminder-create-icon img {
-  display: block;
-  width: 37px;
-  height: 37px;
-  object-fit: contain;
-}
-.reminder-create-heading h2 {
-  margin: 0 0 6px;
-  color: #111;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.reminder-create-heading p {
-  margin: 0;
-  color: #858585;
-  font-size: 14px;
-}
-.reminder-create-close {
-  display: flex;
-  flex: 0 0 30px;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin: -5px -5px 0 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #111;
-  cursor: pointer;
-}
-.reminder-create-close svg {
-  width: 30px;
-  height: 30px;
-  stroke-width: 1.5;
-}
-.reminder-create-close:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-.reminder-create-divider {
-  width: 100%;
-  height: 1.5px;
-  margin: 20px 0 34px;
-  background: #111;
-}
-.reminder-create-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 0 9px;
-}
-.reminder-create-field {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  color: #111;
-  font-size: 16px;
-  font-weight: 700;
-}
-.reminder-create-field > span:first-child {
-  display: block;
-  padding-left: 9px;
-}
-.required-mark { color: #f00000; }
-.reminder-create-field > input,
-.reminder-create-field > select,
-.reminder-nominal-input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 52px;
-  border: 1px solid #929292;
-  border-radius: 16px;
-  background: #fff;
-  color: #222;
-  font-size: 14px;
-  font-weight: 400;
-}
-.reminder-create-field > input,
-.reminder-create-field > select {
-  padding: 0 18px;
-  outline: none;
-}
-.reminder-create-field > input::placeholder,
-.reminder-nominal-input input::placeholder {
-  color: #858585;
-  opacity: 1;
-}
-.reminder-create-field > input:focus,
-.reminder-create-field > select:focus,
-.reminder-nominal-input:focus-within {
-  border-color: #4787f7;
-  box-shadow: 0 0 0 2px rgba(71, 135, 247, 0.13);
-}
-.reminder-create-field > select {
-  appearance: none;
-  padding-right: 48px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23c6d3e5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 18px center;
-  cursor: pointer;
+  box-shadow: 0 24px 60px rgba(15, 29, 64, 0.25);
 }
 
-/* Perbaikan: Date Input Wrapper & Custom Icon */
-.reminder-date-input-wrapper {
+.reminder-form-header {
   position: relative;
-  width: 100%;
-}
-.reminder-date-input-wrapper input[type="date"] {
-  box-sizing: border-box;
-  width: 100%;
-  height: 52px;
-  padding: 0 40px 0 18px; /* Beri ruang untuk icon di kanan */
-  border: 1px solid #929292;
-  border-radius: 16px;
-  background: #fff;
-  color: #222;
-  font-size: 14px;
-  font-weight: 400;
-  outline: none;
-  color-scheme: light;
-  cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.reminder-date-input-wrapper input[type="date"]:focus {
-  border-color: #4787f7;
-  box-shadow: 0 0 0 2px rgba(71, 135, 247, 0.13);
-}
-/* Sembunyikan ikon bawaan browser */
-.reminder-date-input-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
-  opacity: 0;
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
-/* Placeholder tanggal mengikuti atribut placeholder (dd/mm/yyyy) */
-.reminder-date-input-wrapper input[type="date"]::before {
-  content: attr(placeholder);
-  color: #858585;
-  opacity: 1;
-}
-.reminder-date-input-wrapper input[type="date"]:valid::before {
-  content: "";
-}
-/* Ikon Kalender Kustom */
-.reminder-date-icon {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
   align-items: center;
-  justify-content: center;
-  pointer-events: none; /* Klik menembus ke input date */
-  color: #929292;
-}
-.reminder-date-icon svg {
-  width: 20px;
-  height: 20px;
+  gap: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1.5px solid #dbe5fb;
 }
 
-.reminder-nominal-input {
+.reminder-form-icon { flex: 0 0 64px; width: 64px; height: 64px; }
+
+.reminder-form-heading { flex: 1; min-width: 0; }
+.reminder-form-heading h2 { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.reminder-form-heading p { margin-top: 2px; font-size: 16px; color: var(--r-muted); }
+
+.reminder-modal-close.is-inline {
+  position: static;
+  flex: 0 0 40px;
+  align-self: flex-start;
+}
+
+.reminder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.reminder-field { display: flex; flex-direction: column; gap: 10px; }
+
+.reminder-field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reminder-field-label label,
+.reminder-label-text {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.reminder-field-label > span:last-child {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--r-red);
+}
+
+.reminder-input-box {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  height: 56px;
   padding: 0 18px;
+  border: 2px solid var(--r-line);
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.reminder-nominal-input > span {
-  flex: 0 0 auto;
-  color: #111;
-  font-size: 14px;
-  font-weight: 500;
+
+.reminder-input-box:focus-within,
+.reminder-nominal-box:focus-within {
+  border-color: var(--r-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
-.reminder-nominal-input input {
+
+.reminder-input-box > img { flex: 0 0 22px; width: 22px; height: 22px; }
+
+.reminder-input-icon {
+  display: flex;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  color: #0f1d40;
+}
+
+.reminder-input-icon svg { width: 100%; height: 100%; }
+
+.reminder-input-box input {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -1047,558 +755,197 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #222;
-  font-size: 14px;
-}
-.reminder-nominal-input input::-webkit-inner-spin-button,
-.reminder-nominal-input input::-webkit-outer-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-.reminder-nominal-input input[type="number"] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-.reminder-form-error {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #ffe1e1;
-  color: #d00000;
-  font-size: 13px;
-  font-weight: 700;
-}
-.reminder-create-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 17px;
-  margin-top: 30px;
-}
-.reminder-create-buttons button {
-  width: 142px;
-  height: 50px;
-  border: 2px solid #4787ff;
-  border-radius: 16px;
   font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s, filter 0.2s;
-}
-.reminder-create-buttons button:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-.reminder-create-cancel {
-  background: #fff;
-  color: #4787ff;
-}
-.reminder-create-cancel:hover:not(:disabled) { background: #f1f6ff; }
-.reminder-create-save {
-  background: #4787f7;
-  color: #fff;
-}
-.reminder-create-save:hover:not(:disabled) { filter: brightness(0.95); }
-
-/* =========================================
-   RESPONSIVE
-========================================= */
-
-@media (max-width: 1500px) {
-  .reminder-summary {
-    gap: 18px;
-  }
-
-  .reminder-summary-card {
-    gap: 6px;
-    padding: 12px 12px 12px 18px;
-  }
-
-  .reminder-summary-top {
-    gap: 10px;
-  }
-
-  .reminder-summary-top strong {
-    font-size: 26px;
-  }
-
-  .reminder-summary-card h3 {
-    font-size: 14px;
-  }
-
-  .reminder-summary-card p {
-    font-size: 13px;
-  }
-
-  .reminder-summary-arrow {
-    width: 18px;
-    height: 18px;
-  }
-
-  .reminder-toolbar {
-    padding: 0;
-  }
-
-  .reminder-toolbar-left {
-    gap: 20px;
-  }
-
-  .reminder-filters button {
-    padding: 0 18px;
-    font-size: 15px;
-  }
+  color: var(--r-ink);
 }
 
-@media (max-width: 1100px) {
-  .reminder-main {
-    padding: 36px 24px;
-  }
+.reminder-input-box input::placeholder,
+.reminder-nominal-box input::placeholder { color: #a3aec6; }
 
-  .reminder-content {
-    padding: 36px 24px 44px;
-  }
+.reminder-date-display { cursor: pointer; }
 
-  .reminder-header {
-    padding-left: 30px;
-  }
-
-  .reminder-summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: visible;
-  }
-
-  .reminder-summary-card {
-    min-width: 0;
-  }
-
-  .reminder-toolbar {
-    flex-wrap: wrap;
-  }
-
-  .reminder-toolbar-left {
-    width: 100%;
-  }
-
-  .reminder-filters {
-    flex-wrap: wrap;
-    width: 100%;
-  }
+/* input tanggal asli: tersembunyi, hanya dipakai untuk membuka kalender */
+.reminder-native-date {
+  position: absolute !important;
+  left: 0;
+  bottom: 0;
+  width: 100% !important;
+  height: 1px !important;
+  opacity: 0;
+  pointer-events: none;
 }
 
-@media (max-width: 850px) {
-  .reminder-header {
-    padding: 14px 20px;
-  }
+.is-invalid { border-color: var(--r-red) !important; }
 
-  .reminder-main {
-    padding: 24px 14px;
-  }
-
-  .reminder-content {
-    padding: 24px 14px 30px;
-  }
-
-  .reminder-search,
-  .reminder-month {
-    flex: 1;
-    min-width: 180px;
-  }
+/* Grid kategori: 3 kolom, gambar pil dari desain */
+.reminder-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
-@media (max-width: 560px) {
-  .reminder-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .reminder-add-button {
-    align-self: flex-end;
-  }
-
-  .reminder-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .reminder-summary-card {
-    height: 110px;
-  }
-
-  .reminder-toolbar-left {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .reminder-search,
-  .reminder-month {
-    width: 100%;
-  }
-
-  .reminder-filters {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .reminder-confirm {
-    padding: 36px 18px 22px;
-  }
-
-  .reminder-confirm-buttons {
-    gap: 12px;
-  }
-
-  .reminder-confirm-buttons button {
-    font-size: 16px;
-  }
-}
-@media (max-width: 600px) {
-  .reminder-create-modal { padding: 20px 17px 28px; }
-  .reminder-create-icon {
-    flex-basis: 58px;
-    width: 58px;
-    height: 58px;
-  }
-  .reminder-create-heading { gap: 12px; }
-  .reminder-create-heading h2 { font-size: 16px; }
-  .reminder-create-heading p { font-size: 12px; }
-  .reminder-create-divider { margin: 16px 0 24px; }
-  .reminder-create-form { gap: 14px; padding: 0; }
-  .reminder-create-buttons { gap: 10px; margin-top: 16px; }
-  .reminder-create-buttons button { flex: 1; width: auto; }
-}
-/* =========================================
-   PENYESUAIAN SKENARIO VALIDASI UI/UX TERBARU
-========================================= */
-.reminder-create-modal {
-  position: relative;
-  width: min(100%, 630px);
-  min-height: 700px;
-  padding: 27px 27px 55px;
-  box-sizing: border-box;
-}
-
-.reminder-create-form {
-  gap: 18px;
-}
-
-.reminder-create-field > input.is-invalid,
-.reminder-create-field > select.is-invalid,
-.reminder-date-input-wrapper.is-invalid .reminder-date-display,
-.reminder-nominal-input.is-invalid {
-  border-color: #ff3030 !important;
-  box-shadow: none !important;
-}
-
-.reminder-create-field > input.is-invalid:focus,
-.reminder-create-field > select.is-invalid:focus,
-.reminder-date-input-wrapper.is-invalid .reminder-date-display:focus,
-.reminder-nominal-input.is-invalid:focus-within {
-  border-color: #ff3030 !important;
-  box-shadow: 0 0 0 1px rgba(255, 48, 48, 0.08) !important;
-}
-
-.reminder-date-input-wrapper {
-  position: relative;
-  box-sizing: border-box;
-  height: 52px;
-  cursor: pointer;
-}
-
-.reminder-date-input-wrapper .reminder-date-display {
-  box-sizing: border-box;
-  width: 100%;
-  height: 52px;
-  padding: 0 52px 0 18px;
-  border: 1px solid #929292;
+.reminder-category-grid.is-invalid {
+  padding: 6px;
+  margin: -6px;
+  border: 2px solid var(--r-red);
   border-radius: 16px;
-  outline: none;
-  background: #fff;
-  color: #222;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  cursor: pointer;
 }
 
-.reminder-date-input-wrapper .reminder-date-display::placeholder {
-  color: #858585;
-  opacity: 1;
-}
-
-.reminder-date-input-wrapper .reminder-date-display:focus {
-  border-color: #4787f7;
-  box-shadow: 0 0 0 2px rgba(71, 135, 247, 0.13);
-}
-
-.reminder-date-input-wrapper .reminder-date-icon {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  right: 16px;
+.reminder-category-option {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 28px;
+  height: 60px;
   padding: 0;
   border: 0;
+  border-radius: 14px;
   background: transparent;
-  color: #111;
-  transform: translateY(-50%);
   cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.reminder-date-input-wrapper .reminder-date-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.reminder-native-date {
-  position: absolute;
-  left: 18px;
-  bottom: 2px;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.reminder-create-form > .reminder-form-error {
-  /* Pesan error tampil di bagian bawah form (di atas tombol), sesuai user story. */
-  position: static !important;
-  inset: auto !important;
-  z-index: auto;
+.reminder-category-option img {
   display: block;
-  align-self: center;
-  order: 0;
-  width: max-content;
-  max-width: 100%;
-  box-sizing: border-box;
-  margin: 4px auto 0;
-  padding: 11px 20px;
-  border: 0;
-  border-radius: 8px;
-  background: #ffc9c9;
-  color: #ed1717;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: center;
-  white-space: normal;
-  transform: none !important;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
 
-.reminder-create-buttons {
-  gap: 17px;
-  margin-top: 26px;
+.reminder-category-option span {
+  font-weight: 600;
+  font-size: 16px;
 }
 
-.reminder-create-buttons button {
-  height: 50px;
-  border-radius: 16px;
+.reminder-category-option:hover { transform: translateY(-1px); }
+
+.reminder-category-option:focus-visible {
+  outline: 2px solid var(--r-ink);
+  outline-offset: 2px;
 }
 
-.reminder-create-cancel {
-  border-width: 2px !important;
+/* Terpilih: latar biru. Gambar pil putih dibalik (invert) lalu di-"screen"
+   di atas biru, sehingga putih -> biru dan teks/ikon gelap -> putih. */
+.reminder-category-option.is-selected { background: var(--r-blue); }
+
+.reminder-category-option.is-selected img {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+.reminder-category-option.is-selected span { color: #fff; }
+
+/* Nominal */
+.reminder-nominal-box {
+  display: flex;
+  align-items: stretch;
+  height: 70px;
+  overflow: hidden;
+  border: 2px solid var(--r-line);
+  border-radius: 14px;
   background: #fff;
-  color: #4787ff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-@media (max-width: 600px) {
-  .reminder-create-modal {
-    min-height: 0;
-    padding: 20px 17px 28px;
-  }
-
-  .reminder-create-form > .reminder-form-error {
-    max-width: 100%;
-    white-space: normal;
-  }
+.reminder-nominal-box img {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 100%;
+  object-fit: fill;
 }
 
-.reminder-date-input-wrapper input.reminder-native-date {
-  position: absolute;
-  left: 18px;
-  bottom: 2px;
-  width: 1px;
-  min-width: 1px;
-  height: 1px;
-  min-height: 1px;
-  padding: 0;
+.reminder-nominal-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 22px;
   border: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.reminder-create-field > select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-
-
-/* =========================================
-   MODAL EDIT PENGINGAT (UI-09)
-   Memakai kerangka modal buat pengingat, ukuran mengikuti desain edit.
-========================================= */
-.reminder-create-modal.reminder-edit-modal {
-  width: min(100%, 708px);
-  max-width: 708px;
-  min-height: 791px;
-  padding: 31px 31px 64px;
-  border: 2px solid #757575;
-  border-radius: 20px;
-}
-
-.reminder-edit-modal .reminder-create-icon {
-  flex-basis: 80px;
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  background: #757575;
-  color: #fff;
-}
-
-.reminder-edit-modal .reminder-create-icon svg {
-  width: 40px;
-  height: 40px;
-  stroke-width: 1.6;
-}
-
-.reminder-edit-modal .reminder-create-heading h2 {
-  margin-bottom: 8px;
-  font-size: 20px;
-}
-
-.reminder-edit-modal .reminder-create-heading p {
-  font-size: 16px;
-}
-
-.reminder-edit-modal .reminder-create-close svg {
-  width: 34px;
-  height: 34px;
-  stroke-width: 1.4;
-}
-
-.reminder-edit-modal .reminder-create-divider {
-  height: 2px;
-  margin: 28px 0 44px;
-}
-
-.reminder-edit-modal .reminder-create-form {
-  gap: 22px;
-}
-
-.reminder-edit-modal .reminder-create-field {
-  position: relative;
-  gap: 12px;
-  font-size: 20px;
-}
-
-.reminder-edit-modal .reminder-create-field > input,
-.reminder-edit-modal .reminder-create-field > select,
-.reminder-edit-modal .reminder-nominal-input,
-.reminder-edit-modal .reminder-date-input-wrapper,
-.reminder-edit-modal .reminder-date-input-wrapper .reminder-date-display {
-  height: 58px;
-  border-color: #757575;
-  border-radius: 14px;
-  font-size: 16px;
-}
-
-.reminder-edit-modal .reminder-nominal-input > span,
-.reminder-edit-modal .reminder-nominal-input input {
-  font-size: 16px;
-}
-
-.reminder-edit-modal .reminder-nominal-input > span {
+  outline: 0;
+  background: transparent;
+  font-size: 30px;
   font-weight: 700;
+  color: var(--r-ink);
 }
 
-.reminder-edit-modal .reminder-date-input-wrapper {
-  border: 0;
+.reminder-form-error {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fde8e8;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--r-red);
 }
 
-.reminder-edit-modal .reminder-date-input-wrapper .reminder-date-icon svg {
-  width: 22px;
-  height: 22px;
+.reminder-form-buttons {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 16px;
 }
 
-/* Badge kategori di dalam kolom kategori */
-.reminder-edit-modal .reminder-create-field > select.has-badge {
-  color: transparent;
-}
-
-.reminder-edit-modal .reminder-create-field > select option {
-  color: #222;
-}
-
-.reminder-select-badge {
-  position: absolute;
-  bottom: 14px;
-  left: 20px;
-  height: 30px;
-  width: auto;
-  pointer-events: none;
-}
-
-.reminder-edit-modal .reminder-create-buttons {
-  gap: 21px;
-  margin-top: 28px;
-}
-
-.reminder-edit-modal .reminder-create-buttons button {
-  width: 180px;
-  height: 54px;
-  border-radius: 14px;
-  border-color: #498cf9;
-  font-size: 20px;
-}
-
-.reminder-edit-modal .reminder-create-save {
-  background: #498cf9;
-}
-
-.reminder-edit-modal .reminder-create-cancel {
-  color: #498cf9;
-}
-
-@media (max-width: 600px) {
-  .reminder-create-modal.reminder-edit-modal {
-    min-height: 0;
-    padding: 20px 17px 28px;
-  }
-
-  .reminder-edit-modal .reminder-create-icon {
-    flex-basis: 58px;
-    width: 58px;
-    height: 58px;
-  }
-
-  .reminder-edit-modal .reminder-create-field {
-    font-size: 16px;
-  }
-
-  .reminder-edit-modal .reminder-create-buttons button {
-    flex: 1;
-    width: auto;
-    font-size: 16px;
-  }
-}
-
-/* Tombol Reset: ikon panah melingkar sejajar dengan teks (sesuai desain) */
-.reminder-create-cancel {
+.reminder-form-save,
+.reminder-form-reset {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
+  height: 56px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease;
 }
 
-.reminder-create-cancel svg {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  stroke-width: 2;
+.reminder-form-save svg,
+.reminder-form-reset svg { width: 22px; height: 22px; }
+
+.reminder-form-save { border: 0; background: var(--r-blue); color: #fff; }
+.reminder-form-save:hover:not(:disabled) { filter: brightness(1.07); }
+
+.reminder-form-reset { border: 2px solid #0f1d40; background: #fff; color: #0f1d40; }
+.reminder-form-reset:hover:not(:disabled) { background: var(--r-soft); }
+
+.reminder-form-save:disabled,
+.reminder-form-reset:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ---------- Responsif ---------- */
+
+@media (max-width: 1280px) {
+  .reminder-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reminder-title h1 { font-size: 34px; }
+}
+
+@media (max-width: 1100px) {
+  .reminder-toolbar { padding: 18px 20px; }
+  .reminder-list-card { padding: 20px; }
+}
+
+@media (max-width: 768px) {
+  .reminder-main { padding: 16px; gap: 16px; min-height: 0; }
+
+  .reminder-title-row { flex-direction: column; align-items: flex-start; }
+  .reminder-title { gap: 14px; }
+  .reminder-title-icon { flex-basis: 56px; width: 56px; height: 56px; }
+  .reminder-title h1 { font-size: 24px; }
+  .reminder-title p { font-size: 15px; }
+
+  .reminder-summary { gap: 12px; }
+  .reminder-summary-card { height: auto; min-height: 96px; padding: 14px; gap: 12px; flex-direction: column; align-items: flex-start; }
+  .reminder-summary-icon { flex-basis: 48px; width: 48px; height: 48px; }
+  .reminder-summary-text strong { font-size: 26px; }
+  .reminder-summary-text b { font-size: 14px; }
+  .reminder-summary-text small { font-size: 12px; }
+
+  .reminder-search,
+  .reminder-month { width: 100%; }
+  .reminder-toolbar-left { width: 100%; }
+  .reminder-filters { width: 100%; }
+  .reminder-filters button { flex: 1 1 calc(50% - 10px); }
+
+  .reminder-form-modal { padding: 20px; }
+  .reminder-form-heading h2 { font-size: 22px; }
+  .reminder-category-grid { gap: 10px; }
+  .reminder-form-buttons { grid-template-columns: 1fr; }
+  .reminder-form-reset { order: 2; }
 }
