@@ -17,6 +17,8 @@
 
 .dashboard-header {
   position: relative;
+  container-type: inline-size;
+  container-name: dashboard-header;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -45,7 +47,8 @@
   top: 24px;
   right: 32px;
   display: block;
-  width: 196.8px;
+  width: 150px; /* cadangan untuk browser lama */
+  width: clamp(120px, 18cqw, 196.8px); /* mengecil mengikuti lebar header */
   height: auto;
   pointer-events: none;
 }
@@ -489,8 +492,10 @@
   }
 }
 
-/* Ilustrasi disembunyikan agar tidak menimpa judul */
-@media (max-width: 1100px) {
+/* Ilustrasi disembunyikan hanya jika lebar header terlalu sempit
+   (agar tidak menimpa judul). Diukur dari lebar header, bukan lebar layar,
+   sehingga tetap tampil di laptop dengan zoom 125% atau 150%. */
+@container dashboard-header (max-width: 639px) {
   .dashboard-illustration {
     display: none;
   }

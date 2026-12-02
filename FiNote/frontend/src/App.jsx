@@ -7,6 +7,7 @@ import TransactionsPage from './pages/transactions/TransactionsPage'
 import HistoryPage from './pages/history/HistoryPage'
 import RemindersPage from './pages/reminders/RemindersPage'
 import ProfilePage from './pages/profile/ProfilePage'
+import ConnectionStatus from './components/common/ConnectionStatus'
 
 import {
   clearSession,
@@ -54,7 +55,7 @@ function clearSavedPage() {
   }
 }
 
-function App() {
+function AppContent() {
   const [user, setUser] = useState(null)
   const [page, setPage] = useState('login')
 
@@ -206,6 +207,17 @@ function App() {
       onLogout={handleLogout}
       onNavigate={handleNavigate}
     />
+  )
+}
+
+// Indikator koneksi dipasang di luar AppContent agar tampil di semua halaman,
+// termasuk halaman login dan register.
+function App() {
+  return (
+    <>
+      <AppContent />
+      <ConnectionStatus />
+    </>
   )
 }
 
