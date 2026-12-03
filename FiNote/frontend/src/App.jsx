@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
@@ -217,6 +218,7 @@ function App() {
     <>
       <AppContent />
       <ConnectionStatus />
+      <Analytics />
     </>
   )
 }
